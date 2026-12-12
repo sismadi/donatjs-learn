@@ -14,6 +14,8 @@ async function muatSkema(db) {
 }
 
 const SESI_MS = 7 * 864e5, KUNCI_MS = 15 * 60e3, MAKS_GAGAL = 5, ITER = 100000;
+const FOTO_MAKS = 100 * 1024;                                              // batas foto profil (byte setelah didekode)
+const FOTO_JENIS = { 'image/jpeg': [0xff, 0xd8, 0xff], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/webp': [0x52, 0x49, 0x46, 0x46] };
 const DIRI = ['nama', 'bio', 'profil', 'slug', 'email_publik', 'telepon', 'website', 'instagram', 'facebook', 'x', 'linkedin', 'youtube', 'tiktok', 'github', 'terima_pesan'];
 const UMUM = ['id', 'nama', 'peran', 'slug', 'profil', 'terima_pesan'];       // kolom pengguna lain yang boleh dilihat
 const DELEGASI = { Pengguna: ['pengguna'], Peserta: ['peserta'], Kursus: ['kursus', 'materi'], Soal: ['soal'], Sertifikat: ['sertifikat'] };
@@ -70,7 +72,7 @@ async function masuk(db, email, pw) {
 }
 
 /* ---------- baca ---------- */
-const PUBLIK = ['id', 'peran', 'status', ...DIRI];
+const PUBLIK = ['id', 'peran', 'status', 'foto', ...DIRI];
 const pilih = (r, k) => Object.fromEntries(k.map(x => [x, r[x]]));
 const MILIK = 'kursus_id IN (SELECT id FROM kursus WHERE pengguna_id = ?)';
 const IKUT = 'kursus_id IN (SELECT kursus_id FROM peserta WHERE pengguna_id = ?)';
@@ -196,7 +198,7 @@ async function tulis(db, u, tb, mod, id, data) {
 
   if (mod === 'delete') {
     await run(db, `DELETE FROM ${tb} WHERE id = ?`, lama.id);
-    if (tb === 'pengguna') { await run(db, 'DELETE FROM akun WHERE pengguna_id = ?', lama.id); await run(db, 'DELETE FROM sesi WHERE pengguna_id = ?', lama.id); }
+    if (tb === 'pengguna') { for (const t of ['akun', 'sesi', 'foto_profil']) await run(db, `DELETE FROM ${t} WHERE pengguna_id = ?`, lama.id); }
     return { id: lama.id };
   }
   if ((tb === 'pengguna' || tb === 'kursus') && (mod === 'create' || 'slug' in o)) o.slug = await slugUnik(db, tb, o.slug || o.nama || lama?.nama, lama?.id);
@@ -268,10 +270,32 @@ const AKSI = {
     const r = await one(db, 'SELECT s.id, s.nomor, s.nama, s.pengguna_id, s.kursus_id, s.tgl, s.nilai, s.status FROM sertifikat s WHERE upper(s.nomor) = ?', String(d.nomor || '').toUpperCase());
     return { data: r || null };
   },
+  // foto profil disimpan di D1 (tabel foto_profil), maksimum FOTO_MAKS; pengguna.foto berisi kode acak untuk alamat /api/foto/<kode>
+  async foto_simpan(db, u, d) {
+    wajib(u, 'Silakan masuk', 401);
+    const id = Number(d.id || u.id);
+    wajib(id === u.id || u.peran === 'admin', 'Tidak berhak');
+    wajib(await one(db, 'SELECT 1 FROM pengguna WHERE id = ?', id), 'Pengguna tidak ditemukan', 404);
+    if (d.gambar === '') {                                                    // hapus foto
+      await db.batch([db.prepare('DELETE FROM foto_profil WHERE pengguna_id = ?').bind(id), db.prepare("UPDATE pengguna SET foto = '' WHERE id = ?").bind(id)]);
+      return { foto: '' };
+    }
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(typeof d.gambar === 'string' ? d.gambar : '');
+    wajib(m, 'Foto harus berformat JPEG, PNG, atau WebP', 400);
+    let bin; try { bin = atob(m[2]); } catch { throw new Tolak('Data foto tidak sah', 400); }
+    wajib(bin.length <= FOTO_MAKS, `Foto terlalu besar, maksimum ${FOTO_MAKS / 1024} KB`, 413);
+    wajib(FOTO_JENIS[m[1]].every((x, i) => bin.charCodeAt(i) === x), 'Isi berkas bukan gambar yang sah', 400);   // cek tanda berkas, bukan hanya tipe yang diklaim
+    const kode = acak(12);
+    await db.batch([
+      db.prepare('INSERT INTO foto_profil (pengguna_id, kode, tipe, data, ukuran, ubah) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(pengguna_id) DO UPDATE SET kode = ?2, tipe = ?3, data = ?4, ukuran = ?5, ubah = ?6').bind(id, kode, m[1], m[2], bin.length, Date.now()),
+      db.prepare('UPDATE pengguna SET foto = ? WHERE id = ?').bind(kode, id),
+    ]);
+    return { foto: kode };
+  },
   async profil_publik(db, u, d) {
     const r = await one(db, "SELECT * FROM pengguna WHERE slug = ? AND profil = 'Publik' AND status != 'Nonaktif'", String(d.slug || ''));
     wajib(r, 'Profil tidak tersedia', 404);
-    return { data: Object.fromEntries(['id', ...DIRI, 'peran'].map(k => [k, r[k]])) };
+    return { data: Object.fromEntries(['id', 'foto', ...DIRI, 'peran'].map(k => [k, r[k]])) };
   },
 };
 
@@ -283,7 +307,7 @@ async function api(req, env) {
   // token di header dan wajib JSON: situs lain tidak bisa mengirim atas nama pengguna
   wajib((req.headers.get('Content-Type') || '').includes('json'), 'Content-Type harus application/json', 415);
   const teks = await req.text();
-  wajib(teks.length <= 100000, 'Data terlalu besar', 413);
+  wajib(teks.length <= 250000, 'Data terlalu besar', 413);   // foto maks. 100 KB menjadi ±137 ribu karakter base64
   let b; try { b = JSON.parse(teks); } catch { throw new Tolak('JSON tidak sah', 400); }
   wajib(b && typeof b === 'object', 'JSON tidak sah', 400);
   const data = b.data || {};
@@ -328,11 +352,23 @@ async function api(req, env) {
   return { status: true, tb, ...await tulis(db, u, tb, mod, b.id, b.data) };
 }
 
+// alamat foto memakai kode acak (tidak bisa ditebak) dan tidak pernah berubah isinya, jadi aman di-cache lama
+async function kirimFoto(db, kode) {
+  const r = await one(db, 'SELECT tipe, data FROM foto_profil WHERE kode = ?', kode);
+  if (!r) return new Response('Tidak ditemukan', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  return new Response(Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), { headers: {
+    'Content-Type': r.tipe, 'Cache-Control': 'public, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox",
+  } });
+}
+
 export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     if (pathname !== '/api' && !pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
+      const f = req.method === 'GET' && /^\/api\/foto\/([0-9a-f]{16,64})$/.exec(pathname);
+      if (f) return await kirimFoto(env.DB, f[1]);
       return json(await api(req, env));
     } catch (e) {
       if (e instanceof Tolak) return json({ status: false, msg: e.message }, e.kode);
