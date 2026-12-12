@@ -1,12 +1,12 @@
 /* Konfigurasi LMS CBT dan Ujian Online (data saja). Dibaca kit jalur /lms/.
    appAkses = peran, menu per peran, kepemilikan data, delegasi. appLms = alur belajar. profilPublik = profil ber-slug. */
 var appInfo = {
-  "nama": "CBT dan Ujian Online",
-  "organisasi": "Lembaga Contoh",
+  "nama": "DonatJS Learn",
+  "organisasi": "DonatJS Learn",
   "deskripsi": "Kursus, ujian, dan sertifikat untuk admin, dosen, dan mahasiswa.",
   "prefix": "cbtlms",
   "login": true,
-  "kop": {"logo": "", "kota": "Bandung", "alamat": ["Jl. Contoh No. 31, Bandung", "Telp 022-0000-1030 | cbtujian@example.com"]},
+  "kop": {"logo": "", "kota": "Jakarta", "alamat": ["Jl. Sawo No. 34, Jakarta", "Telp 087885073237 | learn@donat.id"]},
   "profil": {"nama": "Tamu", "jabatan": "", "peran": "Tamu", "unit": "Lembaga Contoh", "email": "", "telepon": "", "bio": ""},
   "warna": {"Draf": "#8a8f98", "Belajar": "#2b9fc9", "Lulus": "#2e9e5b", "Berlaku": "#2e9e5b", "Dicabut": "#d64545", "Terbit": "#2e9e5b", "Belum dibaca": "#e08a1e", "Dibaca": "#8a8f98"}
 };
