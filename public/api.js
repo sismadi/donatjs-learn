@@ -190,5 +190,42 @@ var dataset = {};
         el.appendChild(img); el.appendChild(kolom);
         c.insertBefore(el, c.firstChild);
     };
-    document.addEventListener('DOMContentLoaded', function() { new MutationObserver(kartu).observe(document.body, { childList: true, subtree: true }); kartu(); });
+
+    // ---- profil publik (?auth/publik/<slug>): bila pemiliknya punya foto, foto menggantikan logo ----
+    // logo = gambar di .logo (kop menu) dan gambar ?donat/... di dalam #content; logo asli dipulihkan saat keluar dari halaman itu
+    var fotoSlug = {};   // slug -> kode foto ('' bila tidak ada); diisi dari profil_publik bila pemilik tidak ada di dataset
+    var logoPublik = function() {
+        var m = /^\?auth\/publik\/([^/&#]+)/.exec(location.search), slug = '';
+        try { slug = m ? decodeURIComponent(m[1]) : ''; } catch (e) { slug = ''; }
+        var gambar = [].slice.call(document.querySelectorAll('.logo img, #content img[data-src^="?donat/"]'));
+        if (!slug) {
+            gambar.filter(function(g) { return g.hasAttribute('data-asli'); }).forEach(function(g) {
+                var o = JSON.parse(g.getAttribute('data-asli'));
+                g.removeAttribute('data-asli'); g.style.cssText = o.gaya; g.alt = o.alt;
+                if (o.ds !== null) { g.setAttribute('data-src', o.ds); } else { g.removeAttribute('data-src'); }
+                if (o.src !== null) { g.setAttribute('src', o.src); } else { g.removeAttribute('src'); }
+            });
+            return;
+        }
+        var baris = dataset.pengguna && dataset.pengguna.data.filter(function(x) { return x.slug === slug && x.profil === 'Publik'; })[0];
+        var kode = baris ? baris.foto : fotoSlug[slug];
+        if (!baris && fotoSlug[slug] === undefined) {
+            fotoSlug[slug] = '';
+            post({ mod: 'profil_publik', data: { slug: slug } }).then(function(j) { fotoSlug[slug] = j.data.foto || ''; logoPublik(); }, function() {});
+            return;
+        }
+        if (!kode) { return; }
+        gambar.filter(function(g) { return !g.hasAttribute('data-asli') && !g.closest('#footer'); }).forEach(function(g) {
+            g.setAttribute('data-asli', JSON.stringify({ src: g.getAttribute('src'), ds: g.getAttribute('data-src'), alt: g.alt, gaya: g.style.cssText }));
+            g.removeAttribute('data-src');                       // supaya kit tidak menimpa dengan logo lagi
+            g.alt = baris ? baris.nama : 'Foto profil';
+            g.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:50%';
+            g.setAttribute('src', '/api/foto/' + kode);
+        });
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+        var cek = function() { kartu(); logoPublik(); };
+        new MutationObserver(cek).observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('popstate', cek); cek();
+    });
 })();
