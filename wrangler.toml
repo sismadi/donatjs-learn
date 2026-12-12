@@ -1,0 +1,15 @@
+name = "donatjs-learn"
+main = "index.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "learn.donat.id", custom_domain = true }]
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "learn"
+database_id = "1c107a0e-1956-406a-b55a-d686d7ac64fa"
+
+[observability]
+enabled = true

@@ -1,0 +1,127 @@
+/* api.js: menghubungkan kit DonatJS ke Worker + D1 (/api), pengganti lms.data.js. Kit tidak diubah.
+   Data dimuat sekali saat halaman dibuka, dimuat ulang setelah setiap perubahan; tidak disimpan di localStorage. */
+var dataset = {};
+(function() {
+    var K = appInfo.prefix + '.';
+    var simpan = function(k, v) { if (v === null) { localStorage.removeItem(K + k); } else { localStorage.setItem(K + k, v); } };
+    var token = function() { return localStorage.getItem(K + 'token'); };
+    var hasil = function(status, teks) {
+        var j; try { j = JSON.parse(teks); } catch (x) { j = { status: false, msg: 'Server tidak dapat dihubungi' }; }
+        if (status !== 200 || !j.status) { var e = new Error(j.msg || 'Permintaan gagal'); e.kode = status; throw e; }
+        return j;
+    };
+    var post = function(body) {
+        var h = { 'Content-Type': 'application/json' };
+        if (token()) { h.Authorization = 'Bearer ' + token(); }
+        return fetch('/api', { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function(r) { return r.text().then(function(t) { return hasil(r.status, t); }); });
+    };
+    var pasang = function(j) {
+        dataset = j.dataset;
+        simpan('auth_session', j.user ? JSON.stringify({ email: String(j.user.email).toLowerCase(), name: j.user.nama, at: Date.now() }) : null);
+        if (!j.user) { simpan('token', null); }
+    };
+    var muat = function() { return post({ mod: 'boot' }).then(pasang); };
+    var gagal = function(e) { d.info(e.message); if (e.kode === 401) { keluar(); } };
+    var ke = function(rute) { window.location.href = window.location.pathname + '?' + rute; };
+    var keluar = function() {
+        var selesai = function() { simpan('token', null); simpan('auth_session', null); ke('beranda/beranda/1'); };
+        post({ mod: 'logout' }).then(selesai, selesai);
+    };
+
+    // muatan awal sinkron: skrip berikutnya (auth.js, menu.js) langsung memakai dataset
+    var awal = function() {
+        var x = new XMLHttpRequest();
+        x.open('POST', '/api', false);
+        x.setRequestHeader('Content-Type', 'application/json');
+        if (token()) { x.setRequestHeader('Authorization', 'Bearer ' + token()); }
+        x.send(JSON.stringify({ mod: 'boot' }));
+        pasang(hasil(x.status, x.responseText));
+    };
+    try {
+        try { awal(); } catch (e) { if (e.kode !== 401) { throw e; } simpan('token', null); simpan('auth_session', null); awal(); }
+    } catch (e) {
+        document.getElementById('content').textContent = 'Data gagal dimuat: ' + e.message;
+        throw e;
+    }
+
+    // satu pintu data DonatJS: baca dari dataset, tulis ke server
+    d.service.loaded = true;
+    d.service.req = function(p, cb) {
+        var tb = p.mod === 'table' ? p.nama : p.t;
+        var balas = function() { var t = dataset[tb] || { data: [] }; cb(JSON.stringify({ status: true, tb: tb, tipe: t.tipe, data: t.data })); };
+        if (!/^(create|update|delete)$/.test(p.mod)) { setTimeout(balas, 0); return; }
+        var ids = p.mod === 'delete' ? String(p.id).split(',') : [p.id];
+        ids.reduce(function(antre, id) { return antre.then(function() { return post({ t: tb, mod: p.mod, id: id, data: p.data }); }); }, Promise.resolve())
+            .then(muat).then(balas).catch(function(e) { gagal(e); muat(); });
+    };
+
+    // ganti bagian yang semula hanya jalan di peramban (terpasang sebelum script.js membuka halaman)
+    document.addEventListener('DOMContentLoaded', function() {
+        var nilai = function(id) { return d.gebi(id).value; };
+
+        auth.login = function(ev) {
+            ev.preventDefault();
+            if (!auth.checkCap()) { return false; }
+            post({ mod: 'login', data: { email: nilai('au-email').trim(), password: nilai('au-pw') } })
+                .then(function(j) { simpan('token', j.token); ke(auth.rute.setelah); })
+                .catch(function(e) { auth.msg(e.message); auth.refreshCap(); });
+            return false;
+        };
+        auth.logout = keluar;
+        auth.register = function(ev) {
+            ev.preventDefault();
+            var o = { nama: nilai('au-name').trim(), email: nilai('au-email').trim(), password: nilai('au-pw') };
+            if (!auth.cekPw(o.password, nilai('au-pw2')) || !auth.checkCap()) { return false; }
+            post({ mod: 'register', data: o })
+                .then(function() { auth.flash = 'Akun berhasil dibuat. Silakan masuk.'; navigate('auth/login/1'); })
+                .catch(function(e) { auth.msg(e.message); auth.refreshCap(); });
+            return false;
+        };
+        auth.forgot = function(ev) { ev.preventDefault(); auth.msg('Untuk mengganti kata sandi, hubungi admin.', 'ok'); return false; };
+
+        if (window.lms) {
+            var c = lms.controller, aksi = function(body, sesudah) { post(body).then(function(j) { return muat().then(function() { sesudah(j); }); }).catch(gagal); };
+            c.ikut = function(kid) { aksi({ mod: 'daftar', data: { kursus_id: kid } }, function() { navigate('lms/belajar/' + kid); }); };
+            c.tandai = function(kid, mid) { aksi({ mod: 'tandai', data: { kursus_id: kid, materi_id: mid } }, function() { c.belajar(String(kid)); }); };
+            c.kumpul = function(kid) {
+                clearInterval(lms._t);
+                var p = lms.model.daftar(kid), st = p && c.ambil(p);
+                if (!st) { return; }
+                aksi({ mod: 'ujian', data: { kursus_id: kid, jawaban: st.jawab } }, function(j) {
+                    c.simpan(p, null);
+                    if (j.lulus) { d.info('Lulus dengan nilai ' + j.nilai); navigate('lms/sertifikat/1'); }
+                    else { d.info('Nilai ' + j.nilai + ', belum lulus. Anda dapat mengulang.'); c.ujian(String(kid)); }
+                });
+            };
+            c.setel = function(ev) {
+                ev.preventDefault();
+                var f = ev.target, id = Number(f.u.value), body = { mod: 'password', id: id, data: { password: f.p.value } };
+                // admin mengganti sandinya sendiri: server meminta sandi lama
+                if (id === auth.akun().id) { body.data.lama = window.prompt('Kata sandi lama Anda:') || ''; }
+                post(body).then(function() { f.p.value = ''; d.info('Sandi tersimpan'); if (id === auth.akun().id) { keluar(); } }).catch(function(e) { d.info(e.message); });
+                return false;
+            };
+            var verifikasi = c.verifikasi;
+            c.verifikasi = function(kode) {
+                if (!kode || kode === '1') { return verifikasi(kode); }
+                post({ mod: 'verifikasi', data: { nomor: kode } }).then(function(j) {
+                    var t = dataset.sertifikat.data;
+                    if (j.data && !t.some(function(r) { return r.id === j.data.id; })) { t.push(j.data); }
+                    else if (j.data) { Object.assign(t.filter(function(r) { return r.id === j.data.id; })[0], j.data); }
+                    verifikasi(kode);
+                }).catch(gagal);
+            };
+        }
+        if (window.pesan) {
+            var kirim = pesan.controller.kirim;
+            pesan.controller.kirim = function(ev) {
+                var f = ev.target, k = /^k(\d+)$/.exec(f.elements.k.value);
+                if (!k) { return kirim(ev); }
+                ev.preventDefault();
+                post({ mod: 'siaran', data: { kursus_id: Number(k[1]), nama: f.elements.n.value, isi: f.elements.i.value } })
+                    .then(function(j) { return muat().then(function() { d.info('Pesan terkirim ke ' + j.jumlah + ' penerima'); navigate('pesan/kotak/keluar'); }); }).catch(gagal);
+                return false;
+            };
+        }
+    });
+})();
