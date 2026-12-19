@@ -31,37 +31,21 @@ var appAkses = {
   }}
 };
 var appAksen = {
-  // saklar besar: false mematikan satu kelompok sekaligus
-  // dekor: false,   // donat latar + bar latar
-  // kartu: false,   // garis warna dan bar mini di kartu angka
-  // hero: false,    // cincin hero
-  // bar: false,     // semua objek bar (hero, latar, kartu)
-  // gen: false,     // prop sidebar
-  // tombol: false, menu: false,
-
   ilustrasi: { benda: "aksen", latar: ["#0b1f5c", "#2f6bdb"], lapisan: 1, bulat: true, kilau: true },
   objek: {
-donatLatar: [
-  { ukuran: 320, tebal: 44,
-    posisi: { kanan: -100, atas: -100 },
-    irisan: [[50, "emas"], [30, "langit"], [20, "hijau"]],
-    opasitas: 0.12 },
-{ ukuran: 120, tebal: 18,
-  posisi: { kanan: "6%", bawah: "8%" },
-  irisan: [[60, "#e11d48"], [25, "indigo"]],
-  opasitas: 0.12 }
-],
-     
-     barLatar: false,
-    cincinKartu: false,
-    cincinHero: false,
-    chipKartu: false,
-    // barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
-
-     barHero:false,
-    barKartu: { jumlah: 5, lebar: 50, warna: "#e11d48" },
+    // objek lama dimatikan; digantikan aturan "latar" di bawah (objek gen.js)
+    donatLatar: false, barLatar: false, cincinHero: false, chipKartu: false, cincinKartu: false, barKartu: false,
+    barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],
+               warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
     gen: { props: ["b-lap", "b-mon", "b-cht"], ukuran: 40 }
-  }
+  },
+  // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); daftar = bergilir per elemen
+  latar: [
+    { pada: "body",        gen: "b-pie", ukuran: 380, posisi: { kanan: -120, atas: -120 }, opasitas: 0.14, putar: 160 },
+    { pada: "body",        gen: "b-pie", ukuran: 120, posisi: { kanan: "6%", bawah: "8%" }, opasitas: 0.14 },
+    { pada: ".lp-slider",  gen: "b-pie", ukuran: 230, posisi: { kanan: -70, atas: -70 }, opasitas: 0.4 },
+    { pada: ".card.aksen", gen: ["b-gra", "b-cht", "b-lap"], ukuran: 40, posisi: { kanan: 14, bawah: 8 }, opasitas: 0.55 }
+  ]
 };
 var profilPublik = {
   "slug": "slug", "status": "profil", "terbuka": "Publik", "tertutup": "Privat", "bio": "bio", "tampil": ["bio"], "peserta": "id",
