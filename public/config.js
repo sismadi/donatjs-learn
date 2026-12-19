@@ -31,7 +31,10 @@ var appAkses = {
   }}
 };
 var appAksen = {
-  ilustrasi: { benda: "aksen", latar: ["#0b1f5c", "#2f6bdb"], lapisan: 1, bulat: true, kilau: true },
+  // warna dasar hero (latar ilustrasi) mengikuti tema (appBeranda.tema.palet), sama dengan sidebar dan .lp-cta: --pColor ke --pDarkColor.
+  // biru/navy pada palet aksen juga diarahkan ke variabel tema agar benda ilustrasi senada; emas, langit, hijau, indigo tetap aksen.
+  warna: { biru: "var(--pColor)", navy: "var(--pDarkColor)" },
+  ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: 1, bulat: true, kilau: true },
   // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
   // manual lengkap: README-latar.md
   latar: [
