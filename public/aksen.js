@@ -12,6 +12,7 @@
 
 const PALET = { navy: "#0b1f5c", biru: "#2f6bdb", emas: "#f2b544", langit: "#29a0e8", hijau: "#3aa06e", indigo: "#4f52c4" };
 const SIKLUS = [PALET.emas, PALET.langit, PALET.hijau, PALET.indigo];
+const IKON = ["bar", "pie", "chart", "laporan"]; // nama ikon di svg.js (kit.donat.id/svg)
 
 const DEFAULTS = {
   dekor: true,      // cincin donut di latar halaman
@@ -20,6 +21,9 @@ const DEFAULTS = {
   tombol: true,     // tombol utama .lp-btn-solid berwarna emas
   menu: true,       // penanda emas pada menu aktif
   gelap: "auto",    // "auto" | true | false: untuk kekuatan cincin latar
+  bar: true,        // objek grafik bar: di hero, di latar kanan bawah, dan mini di kartu
+  ikon: true,       // chip ikon svg.js (bar, pie, chart, laporan) pada kartu angka
+  gen: true,        // ilustrasi prop gen.js (grafik dan pie) berwarna aksen di sidebar
 };
 
 const ID_CSS = "aksen-css";
@@ -61,6 +65,27 @@ html.aksen.aksen-hero .lp-slider::after{
   -webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
+/* objek bar (hero, latar) dan chip ikon kartu */
+.aksen-bar{position:absolute;right:16px;bottom:0;z-index:3;pointer-events:none;opacity:.38;line-height:0}
+.aksen-bar rect,#${ID_DEKOR} .aksen-bars rect{transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .aksen-bar rect,#${ID_DEKOR} .aksen-bars rect{animation:aksen-naik .9s cubic-bezier(.2,.8,.2,1) both}
+  .aksen-bar rect:nth-child(2),#${ID_DEKOR} .aksen-bars rect:nth-child(2){animation-delay:.08s}
+  .aksen-bar rect:nth-child(3),#${ID_DEKOR} .aksen-bars rect:nth-child(3){animation-delay:.16s}
+  .aksen-bar rect:nth-child(4),#${ID_DEKOR} .aksen-bars rect:nth-child(4){animation-delay:.24s}
+  .aksen-bar rect:nth-child(5),#${ID_DEKOR} .aksen-bars rect:nth-child(5){animation-delay:.32s}
+}
+@keyframes aksen-naik{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+html.aksen .card.aksen .aksen-chip{
+  position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;z-index:1;
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:color-mix(in srgb,var(--aksen,var(--aksen-emas)) 16%,#fff);
+}
+html.aksen .card.aksen .aksen-chip svg{width:18px;height:18px}
+html.aksen .card.aksen .aksen-mini{position:absolute;right:14px;bottom:8px;pointer-events:none;opacity:.55;line-height:0}
+.aksen-gen{display:flex;gap:6px;justify-content:center;padding:10px 8px 0;pointer-events:none}
+.aksen-gen svg{width:64px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+@media (max-width:900px){.aksen-gen{display:none}}
 /* fokus, teks terpilih, progress */
 html.aksen :focus-visible{outline-color:var(--aksen-emas)}
 html.aksen ::selection{background:var(--aksen-emas);color:var(--aksen-tinta)}
@@ -68,10 +93,11 @@ html.aksen progress,html.aksen [role="progressbar"]{accent-color:var(--aksen-ema
 /* cincin latar */
 #${ID_DEKOR}{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #${ID_DEKOR} svg{position:absolute;opacity:.14}
+#${ID_DEKOR} svg.aksen-bars{animation:none!important}
 html.aksen-gelap #${ID_DEKOR} svg{opacity:.2}
 @media (prefers-reduced-motion:no-preference){#${ID_DEKOR} svg{animation:aksen-putar 160s linear infinite}}
 @keyframes aksen-putar{to{transform:rotate(360deg)}}
-@media print{#${ID_DEKOR}{display:none}html.aksen .card.aksen::after,html.aksen .lp-slider::after{display:none}}
+@media print{#${ID_DEKOR}{display:none}html.aksen .card.aksen::after,html.aksen .lp-slider::after,.aksen-bar,.aksen-gen{display:none}}
 `;
 
 /** Cincin donut SVG dari irisan [{p: persen, w: warna}] */
@@ -87,6 +113,26 @@ function donut(ukuran, tebal, irisan, gaya) {
   return `<svg style="${gaya}" width="${ukuran}" height="${ukuran}" viewBox="0 0 ${ukuran} ${ukuran}" aria-hidden="true">${arcs.join("")}</svg>`;
 }
 
+/** Grafik bar: tinggi = daftar 0..1, warna bergilir dari SIKLUS */
+function bars(w, h, tinggi, gaya, kelas) {
+  const n = tinggi.length, gap = Math.round(w / n * 0.28), bw = (w - gap * (n - 1)) / n;
+  const r = tinggi.map((t, i) => {
+    const bh = Math.max(6, t * h);
+    return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(8, bw / 3).toFixed(1)}" fill="${SIKLUS[i % SIKLUS.length]}"/>`;
+  }).join("");
+  return `<svg class="${kelas || ""}" style="${gaya || ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${r}</svg>`;
+}
+
+/** Prop gen.js (kotak 100x100) dengan warna tema diganti warna aksen */
+function propAksen(nama) {
+  if (!window.gen || !(typeof genData !== "undefined" && genData.props?.[nama])) return "";
+  let i = 0;
+  return window.gen.prop(nama)
+    .replace(/fill:var\(--pColor\)/g, () => `fill:${SIKLUS[i++ % SIKLUS.length]}`)
+    .replace(/fill:color-mix\(in srgb, var\(--pColor\) (?:84|72)%, white\)/g, `fill:${PALET.langit}`)
+    .replace(/fill:color-mix\(in srgb, var\(--pColor\) 55%, white\)/g, `fill:${PALET.emas}`);
+}
+
 function pasangDekor() {
   if (document.getElementById(ID_DEKOR)) return;
   const d = document.createElement("div");
@@ -96,6 +142,7 @@ function pasangDekor() {
     donut(380, 56, [{ p: 45, w: P.emas }, { p: 27, w: P.hijau }, { p: 23, w: P.langit }], "right:-120px;top:-120px") +
     donut(300, 48, [{ p: 60, w: P.indigo }, { p: 25, w: P.biru }], "left:-100px;bottom:-110px") +
     donut(110, 18, [{ p: 50, w: P.emas }, { p: 30, w: P.langit }], "right:6%;bottom:8%");
+  if (opts.bar) d.insertAdjacentHTML("beforeend", bars(230, 190, [0.38, 0.72, 0.5, 1, 0.68], "right:26px;bottom:0;opacity:.14", "aksen-bars"));
   document.body.prepend(d);
 }
 
@@ -113,12 +160,38 @@ function tandaiKartu() {
       kartu.classList.add("aksen");
       kartu.style.setProperty("--aksen", SIKLUS[i % SIKLUS.length]);
       kartu.dataset.aksenOto = "1";
+      const w = SIKLUS[i % SIKLUS.length];
+      if (opts.ikon && !kartu.querySelector(".aksen-chip")) {
+        kartu.insertAdjacentHTML("afterbegin", `<span class="aksen-chip" data-aksen-hias aria-hidden="true"><img data-src="?${IKON[i % IKON.length]}/18/${w}" alt=""></span>`);
+      }
+      if (opts.bar && !kartu.querySelector(".aksen-mini")) {
+        const t = [[.5, .9, .65], [.8, .45, 1], [.4, .7, .95], [.9, .6, .75]][i % 4];
+        kartu.insertAdjacentHTML("beforeend", `<span class="aksen-mini" data-aksen-hias>${bars(34, 26, t)}</span>`);
+      }
     }
   });
 }
 
+/** Objek di hero (bar) dan sidebar (prop gen.js); dipasang sekali per elemen */
+function tandaiObjek() {
+  if (opts.bar && opts.hero) {
+    document.querySelectorAll(".lp-slider").forEach((el) => {
+      if (el.querySelector(".aksen-bar")) return;
+      el.insertAdjacentHTML("beforeend", `<div class="aksen-bar" data-aksen-hias>${bars(190, 150, [0.4, 0.7, 0.5, 1, 0.72])}</div>`);
+    });
+  }
+  if (opts.gen) {
+    const foot = document.querySelector("#menu #leftmenu");
+    if (foot && !document.querySelector(".aksen-gen")) {
+      const h = propAksen("b-gra") + propAksen("b-pie");
+      if (h) foot.insertAdjacentHTML("afterend", `<div class="aksen-gen" data-aksen-hias>${h}</div>`);
+    }
+  }
+}
+
 function tandai() {
   if (opts.kartu) tandaiKartu();
+  tandaiObjek();
 }
 
 function init(user = {}) {
@@ -147,6 +220,7 @@ function destroy() {
   document.getElementById(ID_CSS)?.remove();
   document.getElementById(ID_DEKOR)?.remove();
   document.documentElement.classList.remove("aksen", "aksen-tombol", "aksen-menu", "aksen-hero", "aksen-gelap");
+  document.querySelectorAll("[data-aksen-hias]").forEach((el) => el.remove());
   document.querySelectorAll('[data-aksen-oto="1"]').forEach((el) => {
     el.classList.remove("aksen"); el.style.removeProperty("--aksen"); delete el.dataset.aksenOto;
   });
