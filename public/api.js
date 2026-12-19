@@ -150,4 +150,56 @@ var dataset = {};
             };
         }
     });
+
+    // halaman Unduhan (?m_unduhan/...): admin memakai tabel kit untuk mengubah data; semua orang lainnya (tamu, mahasiswa, dosen)
+    // melihat daftar yang hanya bisa diunduh. Server tetap menolak tulis selain admin, jadi ini hanya soal tampilan.
+    document.addEventListener('DOMContentLoaded', function() {
+        var isi = document.getElementById('content');
+        if (!isi) { return; }
+        var admin = function() {
+            var a = window.auth && auth.akun && auth.akun();
+            var r = a && dataset.pengguna && dataset.pengguna.data.filter(function(p) { return p.id === a.id; })[0];
+            return !!(r && r.peran === 'admin') || !!(a && a.peran === 'admin');
+        };
+        var el = function(t, c, x) { var e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; };
+        var gaya = '.unduhan-lihat{max-width:1000px}.unduhan-lihat h2{margin:0 0 4px}.unduhan-lihat .sub{margin:0 0 16px;opacity:.75}' +
+            '.unduhan-lihat h3{margin:22px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}' +
+            '.unduhan-lihat .kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}' +
+            '.unduhan-lihat .kartu{border:1px solid rgba(120,140,190,.35);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}' +
+            '.unduhan-lihat .kartu b{font-size:15px}.unduhan-lihat .kartu p{margin:0;font-size:13px;opacity:.8;flex:1}' +
+            '.unduhan-lihat .ekst{align-self:flex-start;background:#F2B544;color:#0A1A4A;font-size:11px;font-weight:bold;border-radius:6px;padding:2px 8px}' +
+            '.unduhan-lihat a.unduh{margin-top:6px;display:inline-block;text-align:center;background:#164391;color:#fff;text-decoration:none;border-radius:9px;padding:9px 12px;font-weight:bold;font-size:14px}' +
+            '.unduhan-lihat a.unduh:hover{background:#0A1A4A}';
+        var gambar = function() {
+            var t = dataset.unduhan && dataset.unduhan.data || [];
+            var w = el('div', 'unduhan-lihat'); w.id = 'unduhan-lihat';
+            var s = el('style', null, gaya); w.appendChild(s);
+            w.appendChild(el('h2', null, 'Unduhan'));
+            w.appendChild(el('p', 'sub', 'Klik Unduh untuk menyimpan berkas ke perangkat Anda.'));
+            if (!t.length) { w.appendChild(el('p', null, 'Belum ada berkas.')); return w; }
+            var urut = [], per = {};
+            t.forEach(function(r) { var j = r.jenis || 'Lainnya'; if (!per[j]) { per[j] = []; urut.push(j); } per[j].push(r); });
+            urut.forEach(function(j) {
+                w.appendChild(el('h3', null, j));
+                var k = el('div', 'kisi');
+                per[j].forEach(function(r) {
+                    var c = el('div', 'kartu'), e = /\.([a-z0-9]+)(?:\?|$)/i.exec(r.berkas || '');
+                    c.appendChild(el('span', 'ekst', e ? e[1].toUpperCase() : 'BERKAS'));
+                    c.appendChild(el('b', null, r.nama));
+                    c.appendChild(el('p', null, r.keterangan || ''));
+                    var a = el('a', 'unduh', 'Unduh'); a.href = r.berkas; a.setAttribute('download', '');
+                    c.appendChild(a); k.appendChild(c);
+                });
+                w.appendChild(k);
+            });
+            return w;
+        };
+        var sedang = false, pasangLihat = function() {
+            if (sedang || !/^\?m_unduhan(\/|$)/.test(location.search) || admin() || document.getElementById('unduhan-lihat')) { return; }
+            sedang = true;
+            try { isi.textContent = ''; isi.appendChild(gambar()); } finally { sedang = false; }
+        };
+        new MutationObserver(function() { pasangLihat(); }).observe(isi, { childList: true });
+        pasangLihat();
+    });
 })();
