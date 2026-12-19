@@ -10,8 +10,10 @@
  * Cepat dimatikan tanpa mengubah kode: tambahkan ?polos pada alamat halaman.
  */
 
-const PALET = { navy: "#0b1f5c", biru: "#2f6bdb", emas: "#f2b544", langit: "#29a0e8", hijau: "#3aa06e", indigo: "#4f52c4" };
-const SIKLUS = [PALET.emas, PALET.langit, PALET.hijau, PALET.indigo];
+const PALET_BAWAAN = { navy: "#0b1f5c", biru: "#2f6bdb", emas: "#f2b544", langit: "#29a0e8", hijau: "#3aa06e", indigo: "#4f52c4" };
+const PALET = { ...PALET_BAWAAN };
+const URUTAN_BAWAAN = ["emas", "langit", "hijau", "indigo"];
+let SIKLUS = URUTAN_BAWAAN.map((k) => PALET[k]); // warna bergilir kartu, bar, dan chip
 const IKON = ["bar", "pie", "chart", "laporan"]; // nama ikon di svg.js (kit.donat.id/svg)
 
 const DEFAULTS = {
@@ -24,11 +26,33 @@ const DEFAULTS = {
   bar: true,        // objek grafik bar: di hero, di latar kanan bawah, dan mini di kartu
   ikon: true,       // chip ikon svg.js (bar, pie, chart, laporan) pada kartu angka
   gen: true,        // ilustrasi prop gen.js (grafik dan pie) berwarna aksen di sidebar
+
+  // ---- warna ----
+  warna: {},        // ganti warna palet: { emas: "#e8a93b", langit: "#38bdf8", hijau, indigo, biru, navy }
+  urutan: URUTAN_BAWAAN, // urutan warna bergilir (nama dari palet): ["emas", "langit", "hijau", "indigo"]
+  ilustrasi: {      // ilustrasi hero (gen.js) dan lapisannya
+    lapisan: 1,     // lapisan gelap transparan di atas ilustrasi: false = hilang, 0..1 = kekuatan (1 = asli)
+    bulat: true,    // false = sembunyikan bulatan besar transparan di latar ilustrasi (dan .lp-hero-bg)
+    kilau: true,    // false = sembunyikan titik kilau kecil
+    latar: null,    // ["#atas", "#bawah"] = ganti gradien latar ilustrasi
+    benda: null,    // null = warna tema; "aksen" = pakai palet aksen; atau { 1: "#f2b544", 2: "#29a0e8", ... } per nomor tone 0..8
+  },
 };
+// Pengaturan juga boleh ditulis di config.js:  var appAksen = { ilustrasi: { lapisan: false }, warna: { emas: "#e8a93b" } };
+// Urutan rujukan: DEFAULTS < appAksen < argumen aksen.init({...}). Objek bersarang (warna, ilustrasi) digabung per kunci.
 
 const ID_CSS = "aksen-css";
 const ID_DEKOR = "aksen-dekor";
 let obs = null, opts = null, timer = 0;
+
+function cssIlustrasi() {
+  const il = opts.ilustrasi, r = [];
+  const l = il.lapisan;
+  if (l === false || l === 0) r.push("html.aksen .lp-hero-gelap,html.aksen .lp-slide.lh-foto::before{display:none!important}");
+  else if (typeof l === "number" && l !== 1) r.push(`html.aksen .lp-hero-gelap,html.aksen .lp-slide.lh-foto::before{opacity:${Math.max(0, Math.min(1, l))}}`);
+  if (il.bulat === false) r.push("html.aksen .lp-hero-bg{display:none!important}");
+  return r.join("\n");
+}
 
 const css = () => `
 html.aksen{
@@ -46,10 +70,10 @@ html.aksen .card.aksen::after{
 html.aksen .card.aksen .kpi-val{color:var(--aksen,inherit)}
 /* tombol utama */
 html.aksen.aksen-tombol .lp-btn-solid{
-  background:linear-gradient(135deg,#f7c75e,var(--aksen-emas));color:var(--aksen-tinta);
-  box-shadow:0 6px 16px -6px rgba(242,181,68,.7);transition:transform .15s,box-shadow .15s,filter .2s;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--aksen-emas) 78%,#fff),var(--aksen-emas));color:var(--aksen-tinta);
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--aksen-emas) 70%,transparent);transition:transform .15s,box-shadow .15s,filter .2s;
 }
-html.aksen.aksen-tombol .lp-btn-solid:hover{transform:translateY(-1px);box-shadow:0 10px 20px -8px rgba(242,181,68,.9)}
+html.aksen.aksen-tombol .lp-btn-solid:hover{transform:translateY(-1px);box-shadow:0 10px 20px -8px color-mix(in srgb,var(--aksen-emas) 90%,transparent)}
 /* menu aktif dan lencana */
 html.aksen.aksen-menu .menu li.active{box-shadow:inset 4px 0 0 var(--aksen-emas)}
 html.aksen.aksen-menu .dt-menu li.active{border-left-color:var(--aksen-emas)}
@@ -65,6 +89,7 @@ html.aksen.aksen-hero .lp-slider::after{
   -webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
+${cssIlustrasi()}
 /* objek bar (hero, latar) dan chip ikon kartu */
 .aksen-bar{position:absolute;right:16px;bottom:0;z-index:3;pointer-events:none;opacity:.38;line-height:0}
 .aksen-bar rect,#${ID_DEKOR} .aksen-bars rect{transform-box:fill-box;transform-origin:50% 100%}
@@ -172,6 +197,42 @@ function tandaiKartu() {
   });
 }
 
+/** Warna ilustrasi hero (gen.js): ganti warna tone benda, gradien latar, bulatan dan kilau. Dipasang sekali per svg. */
+const PRESET_BENDA = () => ({ 1: PALET.emas, 2: PALET.langit, 5: PALET.hijau, 6: PALET.indigo, 7: PALET.biru, 8: PALET.indigo });
+function ilustrasiHero() {
+  const il = opts.ilustrasi;
+  const tone = (typeof genData !== "undefined" && genData.tone) || [];
+  const peta = il.benda === "aksen" ? PRESET_BENDA() : il.benda && typeof il.benda === "object" ? il.benda : null;
+  document.querySelectorAll(".lp-hero-gen svg.gen-svg:not([data-aksen-il])").forEach((svg) => {
+    svg.setAttribute("data-aksen-il", "1");
+    const els = [...svg.querySelectorAll("*")];
+    if (peta) {
+      // tone terpanjang dulu: "var(--pColor)" adalah bagian dari "color-mix(... var(--pColor) 55% ...)"
+      const daftar = [...new Set(tone)].map((t) => [t, tone.indexOf(t)]).sort((a, b) => b[0].length - a[0].length);
+      els.forEach((el) => {
+        let st = el.getAttribute("style");
+        if (!st || !/var\(--p/.test(st)) return;
+        let ada = false;
+        daftar.forEach(([t, i]) => {
+          const w = [i, ...tone.map((x, j) => (x === t ? j : -1)).filter((j) => j >= 0)].map((j) => peta[j]).find(Boolean);
+          if (w && st.includes(t)) { st = st.split(t).join(`\u0001${w}\u0001`); ada = true; }
+        });
+        if (ada) { el.dataset.aksenAsli = el.getAttribute("style"); el.setAttribute("style", st.replace(/\u0001([^\u0001]*)\u0001/g, "$1")); }
+      });
+    }
+    if (il.latar?.length) {
+      const stops = svg.querySelectorAll("linearGradient stop");
+      if (stops.length) { [stops[0], stops[stops.length - 1]].forEach((x) => { x.dataset.aksenAsli = x.getAttribute("style") ?? ""; }); stops[0].style.stopColor = il.latar[0]; stops[stops.length - 1].style.stopColor = il.latar[1] || il.latar[0]; }
+    }
+    els.forEach((el) => {
+      if (el.tagName !== "circle") return;
+      const r = +el.getAttribute("r"), op = parseFloat((el.getAttribute("style") || "").match(/fill-opacity:\s*([\d.]+)/)?.[1]);
+      if (il.bulat === false && r > 100 && op < 0.4) { el.dataset.aksenAsli = el.getAttribute("style") ?? ""; el.style.display = "none"; }
+      if (il.kilau === false && r < 6 && op <= 0.3) { el.dataset.aksenAsli = el.dataset.aksenAsli ?? (el.getAttribute("style") ?? ""); el.style.display = "none"; }
+    });
+  });
+}
+
 /** Objek di hero (bar) dan sidebar (prop gen.js); dipasang sekali per elemen */
 function tandaiObjek() {
   if (opts.bar && opts.hero) {
@@ -190,6 +251,7 @@ function tandaiObjek() {
 }
 
 function tandai() {
+  ilustrasiHero();
   if (opts.kartu) tandaiKartu();
   tandaiObjek();
 }
@@ -197,7 +259,11 @@ function tandai() {
 function init(user = {}) {
   destroy();
   if (/[?&]polos\b/.test(location.search)) return aksen; // ?polos = tanpa aksen
-  opts = { ...DEFAULTS, ...user };
+  const cfg = (typeof window !== "undefined" && window.appAksen) || {};
+  opts = { ...DEFAULTS, ...cfg, ...user };
+  ["warna", "ilustrasi"].forEach((k) => { opts[k] = { ...DEFAULTS[k], ...cfg[k], ...user[k] }; });
+  Object.assign(PALET, PALET_BAWAAN, opts.warna);
+  SIKLUS = (opts.urutan?.length ? opts.urutan : URUTAN_BAWAAN).map((k) => PALET[k] || k); // nama palet atau warna langsung
   const root = document.documentElement;
   root.classList.add("aksen");
   ["tombol", "menu", "hero"].forEach((k) => root.classList.toggle("aksen-" + k, !!opts[k]));
@@ -220,6 +286,8 @@ function destroy() {
   document.getElementById(ID_CSS)?.remove();
   document.getElementById(ID_DEKOR)?.remove();
   document.documentElement.classList.remove("aksen", "aksen-tombol", "aksen-menu", "aksen-hero", "aksen-gelap");
+  document.querySelectorAll("[data-aksen-asli]").forEach((el) => { el.setAttribute("style", el.dataset.aksenAsli); delete el.dataset.aksenAsli; });
+  document.querySelectorAll("[data-aksen-il]").forEach((el) => el.removeAttribute("data-aksen-il"));
   document.querySelectorAll("[data-aksen-hias]").forEach((el) => el.remove());
   document.querySelectorAll('[data-aksen-oto="1"]').forEach((el) => {
     el.classList.remove("aksen"); el.style.removeProperty("--aksen"); delete el.dataset.aksenOto;
