@@ -31,13 +31,13 @@ var appAkses = {
   }}
 };
 var appAksen = {
-  warna: { emas: "#e8a93b" },
-  ilustrasi: {
-    lapisan: false,
-    bulat: false,
-    kilau: false,
-    latar: ["#0b1f5c", "#2f6bdb"],
-    benda: "aksen"
+  objek: {
+    barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],
+               warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
+    barKartu: { jumlah: 5, lebar: 50, warna: "#e11d48" },
+    cincinHero: false,
+    chipKartu: false,
+    gen: { props: ["b-lap", "b-mon", "b-cht"], ukuran: 40 }
   }
 };
 var profilPublik = {
