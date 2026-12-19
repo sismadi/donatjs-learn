@@ -2,9 +2,12 @@
    Ubah warna cukup di :root; laman Unduhan (api.js) dan komponen kit yang memakai variabel ini ikut berubah. */
 :root {
 
+  /* Warna utama kini mengikuti appBeranda.tema.palet (config.js), sama dengan landing; nilai bawaan kit = palet laut.
+     Untuk kembali ke biru lama, aktifkan tiga baris di bawah dan hapus "tema" dari appBeranda.
   --pColor: #1D3F94;
   --pLightColor: #EAF0FF;
   --pDarkColor: #0A1A4A;
+  */
 
   --pTextColor: #000000;
   --pButtonColor: #fff;

@@ -83,6 +83,12 @@ var appLaporan = {
 
 var appBeranda = {
   "istilah": "Pendaftaran", "tunggu": "Belajar", "tungguTeks": "sedang belajar",
+  /* Kunci landing (dibaca landing.js lewat beranda.js): tema, hero, gerak, ikon*, logo, detik, nav, footer, slides, bagian.
+     Tanpa "bagian", beranda memakai susunan bawaan: angka (kpi), kelompok menu, alur, ajakan. Isi per peran: appBeranda.peran. */
+  "tema": {"palet": "laut", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
+  "hero": {"layout": "foto", "gen": "perpustakaan/0/scene", "gelap": 0.6, "tinggi": 460, "tinggiPonsel": 560},
+  "gerak": {"hero": "geser", "kartu": "angkat"},
+  "ikonOpasitas": 0.12, "logo": "donat", "detik": 7,
   "slides": [],
   "kpi": [{"nama": "Kursus", "icon": "buku", "tb": "kursus"}],
   "kpi2": [],
@@ -91,9 +97,12 @@ var appBeranda = {
   "alur": {"judul": "Dari katalog ke sertifikat", "teks": "Daftar, pelajari materi, ikuti ujian, lalu dapatkan sertifikat yang bisa diverifikasi.",
     "langkah": [["Daftar", "Pilih kursus di katalog."], ["Belajar", "Selesaikan semua materi."], ["Ujian", "Pilihan ganda berwaktu."], ["Sertifikat", "Cetak dan verifikasi."]]},
   "peran": {
-    "tamu": {"slides": [{"kelas": "v0", "art": "edu", "judul": "Belajar dan ujian online", "teks": "Lihat katalog, daftar kursus, dan raih sertifikat.", "tombol": [["Katalog", "katalog"], ["Verifikasi", "verifikasi"]]}],
+    "tamu": {"slides": [{"kelas": "v0", "art": "edu", "judul": "Belajar dan ujian online", "teks": "Lihat katalog, daftar kursus, dan raih sertifikat.", "tombol": [["Katalog", "katalog"], ["Verifikasi", "verifikasi"]]},
+      {"kelas": "v1", "art": "buku", "pill": "Kursus", "judul": "Materi, ujian, lalu sertifikat", "teks": "Selesaikan semua materi, ikuti ujian pilihan ganda berwaktu, dan cetak sertifikat.", "tombol": [["Lihat katalog", "katalog"]]},
+      {"kelas": "v2", "art": "check", "pill": "Verifikasi", "judul": "Sertifikat yang bisa dicek keasliannya", "teks": "Masukkan nomor sertifikat untuk memeriksa keabsahannya.", "tombol": [["Verifikasi", "verifikasi"]]}],
       "kpi": [{"nama": "Kursus Terbit", "icon": "buku", "tb": "kursus", "saring": {"status": "Terbit"}}]},
-    "mahasiswa": {"slides": [{"kelas": "v1", "art": "edu", "judul": "Lanjutkan belajar", "teks": "Selesaikan materi, ikuti ujian, kumpulkan sertifikat.", "tombol": [["Belajar", "belajar"], ["Katalog", "katalog"]]}],
+    "mahasiswa": {"slides": [{"kelas": "v1", "art": "edu", "judul": "Lanjutkan belajar", "teks": "Selesaikan materi, ikuti ujian, kumpulkan sertifikat.", "tombol": [["Belajar", "belajar"], ["Katalog", "katalog"]]},
+      {"kelas": "v2", "art": "struk", "pill": "Sertifikat", "judul": "Sertifikat Anda", "teks": "Lihat dan cetak sertifikat dari kursus yang sudah lulus.", "tombol": [["Sertifikat saya", "sertifikat"]]}],
       "kpi": [{"nama": "Kursus Diikuti", "icon": "buku", "tb": "peserta"}, {"nama": "Sedang Belajar", "icon": "process", "tb": "peserta", "saring": {"status": "Belajar"}}, {"nama": "Lulus", "icon": "check", "tb": "peserta", "saring": {"status": "Lulus"}}, {"nama": "Sertifikat", "icon": "struk", "tb": "sertifikat", "saring": {"status": "Berlaku"}}],
       "bar": {"judul": "Nilai per Kursus", "tb": "peserta", "per": "kursus_id", "jumlah": "nilai", "bagi": 1, "satuan": "nilai"}},
     "dosen": {"cetak": {"teks": "Cetak Laporan Kinerja", "menu": "kinerja"}, "slides": [{"kelas": "v2", "art": "edu", "judul": "Ruang mengajar", "teks": "Susun kursus, materi, dan soal; pantau peserta.", "tombol": [["Kursus Saya", "m_kursus-m_kursus"], ["Bank Soal", "m_soal-m_soal"]]}],
