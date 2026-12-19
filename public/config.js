@@ -49,7 +49,7 @@ donatLatar: [
 { ukuran: 120, tebal: 18,
   posisi: { kanan: "6%", bawah: "8%" },
   irisan: [[60, "#e11d48"], [25, "indigo"]],
-  opasitas: 0.25 }
+  opasitas: 0.12 }
 ],
      
      barLatar: false,
