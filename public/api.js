@@ -169,7 +169,12 @@ var dataset = {};
             '.unduhan-lihat .kartu b{font-size:15px}.unduhan-lihat .kartu p{margin:0;font-size:13px;opacity:.8;flex:1}' +
             '.unduhan-lihat .ekst{align-self:flex-start;background:#F2B544;color:#0A1A4A;font-size:11px;font-weight:bold;border-radius:6px;padding:2px 8px}' +
             '.unduhan-lihat a.unduh{margin-top:6px;display:inline-block;text-align:center;background:#164391;color:#fff;text-decoration:none;border-radius:9px;padding:9px 12px;font-weight:bold;font-size:14px}' +
-            '.unduhan-lihat a.unduh:hover{background:#0A1A4A}';
+            '.unduhan-lihat a.unduh:hover{background:#0A1A4A}' +
+            '.unduhan-lihat .kartu{padding:0;overflow:hidden}.unduhan-lihat .isi{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}' +
+            '.unduhan-lihat .thumb{display:block;position:relative;aspect-ratio:16/9;background:#EAF0FF;overflow:hidden}' +
+            '.unduhan-lihat .thumb img{display:block;width:100%;height:100%;object-fit:cover}' +
+            '.unduhan-lihat .thumb .ubin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;background:linear-gradient(135deg,#0A1A4A,#2F6FD0)}' +
+            '.unduhan-lihat .thumb .ubin svg{width:44px;height:44px;opacity:.9}.unduhan-lihat .thumb .ubin span{font-weight:bold;font-size:20px;letter-spacing:.08em;color:#F2B544}';
         var gambar = function() {
             var t = dataset.unduhan && dataset.unduhan.data || [];
             var w = el('div', 'unduhan-lihat'); w.id = 'unduhan-lihat';
@@ -183,12 +188,22 @@ var dataset = {};
                 w.appendChild(el('h3', null, j));
                 var k = el('div', 'kisi');
                 per[j].forEach(function(r) {
-                    var c = el('div', 'kartu'), e = /\.([a-z0-9]+)(?:\?|$)/i.exec(r.berkas || '');
-                    c.appendChild(el('span', 'ekst', e ? e[1].toUpperCase() : 'BERKAS'));
-                    c.appendChild(el('b', null, r.nama));
-                    c.appendChild(el('p', null, r.keterangan || ''));
+                    var c = el('div', 'kartu'), e = /\.([a-z0-9]+)(?:\?|$)/i.exec(r.berkas || ''), ekst = e ? e[1].toUpperCase() : 'BERKAS';
+                    var t = el('a', 'thumb'); t.href = r.berkas; t.setAttribute('download', ''); t.setAttribute('aria-label', 'Unduh ' + r.nama); t.tabIndex = -1;
+                    var ubin = function() {   // berkas bukan gambar (PPTX, PDF, dll.): ubin bertema berisi ikon dan tipe berkas
+                        var u = el('div', 'ubin'); u.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+                        u.appendChild(el('span', null, ekst)); t.textContent = ''; t.appendChild(u);
+                    };
+                    if (/^(png|jpe?g|gif|webp|svg|avif)$/i.test(ekst)) {
+                        var im = el('img'); im.src = r.berkas; im.alt = 'Pratinjau ' + r.nama; im.loading = 'lazy'; im.onerror = ubin; t.appendChild(im);
+                    } else { ubin(); }
+                    c.appendChild(t);
+                    var b = el('div', 'isi');
+                    b.appendChild(el('span', 'ekst', ekst));
+                    b.appendChild(el('b', null, r.nama));
+                    b.appendChild(el('p', null, r.keterangan || ''));
                     var a = el('a', 'unduh', 'Unduh'); a.href = r.berkas; a.setAttribute('download', '');
-                    c.appendChild(a); k.appendChild(c);
+                    b.appendChild(a); c.appendChild(b); k.appendChild(c);
                 });
                 w.appendChild(k);
             });
