@@ -20,4 +20,3 @@
   --pMuted:  color-mix(in srgb, var(--pTextColor) 60%, #fff);
   --pShadow: color-mix(in srgb, var(--pDarkColor) 25%, transparent);
 }
-body[data-palet="laut"] { --pColor: #0e9aa7; --pDarkColor: #064e55; --pLightColor: #e3f6f7; }
