@@ -30,7 +30,16 @@ var appAkses = {
     "Sertifikat": {"menu": ["m_sertifikat-m_sertifikat"], "tabel": ["sertifikat"]}
   }}
 };
-
+var appAksen = {
+  warna: { emas: "#e8a93b" },
+  ilustrasi: {
+    lapisan: false,
+    bulat: false,
+    kilau: false,
+    latar: ["#0b1f5c", "#2f6bdb"],
+    benda: "aksen"
+  }
+};
 var profilPublik = {
   "slug": "slug", "status": "profil", "terbuka": "Publik", "tertutup": "Privat", "bio": "bio", "tampil": ["bio"], "peserta": "id",
   "pesan": "terima_pesan",
