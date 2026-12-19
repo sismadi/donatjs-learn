@@ -2,9 +2,9 @@
    Ubah warna cukup di :root; laman Unduhan (api.js) dan komponen kit yang memakai variabel ini ikut berubah. */
 :root {
 
-  --pColor: #427aa1;
-  --pLightColor: #ebf2fa;
-  --pDarkColor: #064789;
+  --pColor: #1D3F94;
+  --pLightColor: #EAF0FF;
+  --pDarkColor: #0A1A4A;
 
   --pTextColor: #000000;
   --pButtonColor: #fff;
