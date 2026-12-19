@@ -41,7 +41,7 @@ var appAksen = {
 
   ilustrasi: { benda: "aksen", latar: ["#0b1f5c", "#2f6bdb"], lapisan: 1, bulat: true, kilau: true },
   objek: {
-    donatLatar: false,
+    donatLatar: [],
     barLatar: false,
     cincinKartu: false,
     cincinHero: false,
