@@ -151,71 +151,33 @@ var dataset = {};
         }
     });
 
-    // halaman Unduhan (?m_unduhan/...): admin memakai tabel kit untuk mengubah data; semua orang lainnya (tamu, mahasiswa, dosen)
-    // melihat daftar yang hanya bisa diunduh. Server tetap menolak tulis selain admin, jadi ini hanya soal tampilan.
+    // halaman Unduhan (?m_unduhan/m_unduhan/1): admin memakai tabel kit untuk mengubah data; semua orang lainnya (tamu, mahasiswa, dosen)
+    // melihat kartu berkas yang hanya bisa diunduh. Server tetap menolak tulis selain admin, jadi ini hanya soal tampilan.
+    // Tampilannya dari komponen bersama kit (ui.halaman, ui.kisi, ui.kartu, ui.unduh); tidak ada CSS atau pemantau DOM di sini.
     document.addEventListener('DOMContentLoaded', function() {
-        var isi = document.getElementById('content');
-        if (!isi) { return; }
+        var M = window.m_unduhan;
+        if (!M || !window.ui || !ui.kartu) { return; }
         var admin = function() {
             var a = window.auth && auth.akun && auth.akun();
             var r = a && dataset.pengguna && dataset.pengguna.data.filter(function(p) { return p.id === a.id; })[0];
             return !!(r && r.peran === 'admin') || !!(a && a.peran === 'admin');
         };
-        var el = function(t, c, x) { var e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; };
-        // warna memakai variabel tema di style.css (--pColor, --pDarkColor, --pLightColor, ...); ubah tema cukup di style.css
-        var gaya = '.unduhan-lihat{max-width:1000px;color:var(--pTextColor,inherit)}.unduhan-lihat h2{margin:0 0 4px;color:var(--pDarkColor,inherit)}.unduhan-lihat .sub{margin:0 0 16px;color:var(--pMuted,inherit)}' +
-            '.unduhan-lihat h3{margin:22px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--pColor,inherit)}' +
-            '.unduhan-lihat .kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}' +
-            '.unduhan-lihat .kartu{background:var(--pCard,#fff);border:1px solid var(--pBorder,rgba(120,140,190,.35));border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px var(--pShadow,transparent)}' +
-            '.unduhan-lihat .isi{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}' +
-            '.unduhan-lihat .kartu b{font-size:15px}.unduhan-lihat .kartu p{margin:0;font-size:13px;color:var(--pMuted,inherit);flex:1}' +
-            '.unduhan-lihat .ekst{align-self:flex-start;background:var(--pLightColor,#ebf2fa);color:var(--pDarkColor,#064789);font-size:11px;font-weight:bold;border-radius:6px;padding:2px 8px}' +
-            '.unduhan-lihat a.unduh{margin-top:6px;display:inline-block;text-align:center;background:var(--pColor,#427aa1);color:var(--pButtonColor,#fff);text-decoration:none;border-radius:9px;padding:9px 12px;font-weight:bold;font-size:14px}' +
-            '.unduhan-lihat a.unduh:hover{background:var(--pDarkColor,#064789)}' +
-            '.unduhan-lihat .thumb{display:block;position:relative;aspect-ratio:16/9;background:var(--pLightColor,#ebf2fa);overflow:hidden}' +
-            '.unduhan-lihat .thumb img{display:block;width:100%;height:100%;object-fit:cover}' +
-            '.unduhan-lihat .thumb .ubin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--pButtonColor,#fff);background:linear-gradient(135deg,var(--pDarkColor,#064789),var(--pColor,#427aa1))}' +
-            '.unduhan-lihat .thumb .ubin svg{width:44px;height:44px;opacity:.9}.unduhan-lihat .thumb .ubin span{font-weight:bold;font-size:20px;letter-spacing:.08em;color:var(--pButtonColor,#fff)}';
-        var gambar = function() {
-            var t = dataset.unduhan && dataset.unduhan.data || [];
-            var w = el('div', 'unduhan-lihat'); w.id = 'unduhan-lihat';
-            var s = el('style', null, gaya); w.appendChild(s);
-            w.appendChild(el('h2', null, 'Unduhan'));
-            w.appendChild(el('p', 'sub', 'Klik Unduh untuk menyimpan berkas ke perangkat Anda.'));
-            if (!t.length) { w.appendChild(el('p', null, 'Belum ada berkas.')); return w; }
-            var urut = [], per = {};
+        var e = ui.esc, GAMBAR = /^(png|jpe?g|gif|webp|svg|avif)$/i;
+        var kartu = function(r) {
+            var m = /\.([a-z0-9]+)(?:\?|$)/i.exec(r.berkas || ''), ekst = m ? m[1].toUpperCase() : 'BERKAS';
+            // pratinjau hanya untuk gambar; bila gagal dimuat, gambar dibuang dan kartu tetap berlatar ikon berkas
+            var thumb = GAMBAR.test(ekst) && ui.urlAman(r.berkas) ? '<img class="kartu-gambar" src="' + e(r.berkas) + '" alt="Pratinjau ' + e(r.nama) + '" loading="lazy" onerror="this.remove()">' : '';
+            return ui.kartu('file', e(r.nama), thumb + ui.badge(ekst, 'var(--pColor)') + '<p>' + e(r.keterangan || '') + '</p><div class="aksi-bar">' + ui.unduh('Unduh', r.berkas) + '</div>', { kelas: 'tetap' });
+        };
+        var lihat = function() {
+            var t = dataset.unduhan && dataset.unduhan.data || [], urut = [], per = {};
             t.forEach(function(r) { var j = r.jenis || 'Lainnya'; if (!per[j]) { per[j] = []; urut.push(j); } per[j].push(r); });
-            urut.forEach(function(j) {
-                w.appendChild(el('h3', null, j));
-                var k = el('div', 'kisi');
-                per[j].forEach(function(r) {
-                    var c = el('div', 'kartu'), e = /\.([a-z0-9]+)(?:\?|$)/i.exec(r.berkas || ''), ekst = e ? e[1].toUpperCase() : 'BERKAS';
-                    var t = el('a', 'thumb'); t.href = r.berkas; t.setAttribute('download', ''); t.setAttribute('aria-label', 'Unduh ' + r.nama); t.tabIndex = -1;
-                    var ubin = function() {   // berkas bukan gambar (PPTX, PDF, dll.): ubin bertema berisi ikon dan tipe berkas
-                        var u = el('div', 'ubin'); u.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
-                        u.appendChild(el('span', null, ekst)); t.textContent = ''; t.appendChild(u);
-                    };
-                    if (/^(png|jpe?g|gif|webp|svg|avif)$/i.test(ekst)) {
-                        var im = el('img'); im.src = r.berkas; im.alt = 'Pratinjau ' + r.nama; im.loading = 'lazy'; im.onerror = ubin; t.appendChild(im);
-                    } else { ubin(); }
-                    c.appendChild(t);
-                    var b = el('div', 'isi');
-                    b.appendChild(el('span', 'ekst', ekst));
-                    b.appendChild(el('b', null, r.nama));
-                    b.appendChild(el('p', null, r.keterangan || ''));
-                    var a = el('a', 'unduh', 'Unduh'); a.href = r.berkas; a.setAttribute('download', '');
-                    b.appendChild(a); c.appendChild(b); k.appendChild(c);
-                });
-                w.appendChild(k);
-            });
-            return w;
+            ui.halaman('Unduhan', 'Klik Unduh untuk menyimpan berkas ke perangkat Anda.', t.length ? urut.map(function(j) {
+                return '<h3>' + e(j) + '</h3>' + ui.kisi(per[j].map(kartu));
+            }).join('') : '<p>Belum ada berkas.</p>');
         };
-        var sedang = false, pasangLihat = function() {
-            if (sedang || !/^\?m_unduhan(\/|$)/.test(location.search) || admin() || document.getElementById('unduhan-lihat')) { return; }
-            sedang = true;
-            try { isi.textContent = ''; isi.appendChild(gambar()); } finally { sedang = false; }
-        };
-        new MutationObserver(function() { pasangLihat(); }).observe(isi, { childList: true });
-        pasangLihat();
+        // rute m_unduhan/m_unduhan/1 memanggil controller ini (dan crud.js memanggilnya lagi sesudah hapus); admin tetap ke halaman tabel kit
+        var tabel = M.controller.m_unduhan;
+        M.controller.m_unduhan = function(p) { if (admin()) { return tabel(p); } lihat(); };
     });
 })();
