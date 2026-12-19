@@ -162,50 +162,23 @@ var dataset = {};
             return !!(r && r.peran === 'admin') || !!(a && a.peran === 'admin');
         };
         var el = function(t, c, x) { var e = document.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; };
-        var gaya = '.unduhan-lihat{max-width:1000px}.unduhan-lihat h2{margin:0 0 4px}.unduhan-lihat .sub{margin:0 0 16px;opacity:.75}' +
-            '.unduhan-lihat h3{margin:22px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}' +
+        // warna memakai variabel tema di style.css (--pColor, --pDarkColor, --pLightColor, ...); ubah tema cukup di style.css
+        var gaya = '.unduhan-lihat{max-width:1000px;color:var(--pTextColor,inherit)}.unduhan-lihat h2{margin:0 0 4px;color:var(--pDarkColor,inherit)}.unduhan-lihat .sub{margin:0 0 16px;color:var(--pMuted,inherit)}' +
+            '.unduhan-lihat h3{margin:22px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--pColor,inherit)}' +
             '.unduhan-lihat .kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}' +
-            '.unduhan-lihat .kartu{border:1px solid var(--u-garis,rgba(120,140,190,.35));border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}' +
-            '.unduhan-lihat .kartu b{font-size:15px}.unduhan-lihat .kartu p{margin:0;font-size:13px;opacity:.8;flex:1}' +
-            '.unduhan-lihat .ekst{align-self:flex-start;background:var(--u-lencana,#F2B544);color:var(--u-teks-lencana,#0A1A4A);font-size:11px;font-weight:bold;border-radius:6px;padding:2px 8px}' +
-            '.unduhan-lihat a.unduh{margin-top:6px;display:inline-block;text-align:center;background:var(--u-primer,#164391);color:var(--u-di-primer,#fff);text-decoration:none;border-radius:9px;padding:9px 12px;font-weight:bold;font-size:14px}' +
-            '.unduhan-lihat a.unduh:hover{background:var(--u-primer-tua,#0A1A4A)}' +
-            '.unduhan-lihat .kartu{padding:0;overflow:hidden}.unduhan-lihat .isi{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}' +
-            '.unduhan-lihat .thumb{display:block;position:relative;aspect-ratio:16/9;background:var(--u-tipis,#EAF0FF);overflow:hidden}' +
+            '.unduhan-lihat .kartu{background:var(--pCard,#fff);border:1px solid var(--pBorder,rgba(120,140,190,.35));border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px var(--pShadow,transparent)}' +
+            '.unduhan-lihat .isi{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}' +
+            '.unduhan-lihat .kartu b{font-size:15px}.unduhan-lihat .kartu p{margin:0;font-size:13px;color:var(--pMuted,inherit);flex:1}' +
+            '.unduhan-lihat .ekst{align-self:flex-start;background:var(--pLightColor,#ebf2fa);color:var(--pDarkColor,#064789);font-size:11px;font-weight:bold;border-radius:6px;padding:2px 8px}' +
+            '.unduhan-lihat a.unduh{margin-top:6px;display:inline-block;text-align:center;background:var(--pColor,#427aa1);color:var(--pButtonColor,#fff);text-decoration:none;border-radius:9px;padding:9px 12px;font-weight:bold;font-size:14px}' +
+            '.unduhan-lihat a.unduh:hover{background:var(--pDarkColor,#064789)}' +
+            '.unduhan-lihat .thumb{display:block;position:relative;aspect-ratio:16/9;background:var(--pLightColor,#ebf2fa);overflow:hidden}' +
             '.unduhan-lihat .thumb img{display:block;width:100%;height:100%;object-fit:cover}' +
-            '.unduhan-lihat .thumb .ubin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;background:linear-gradient(135deg,var(--u-primer-tua,#0A1A4A),var(--u-primer-muda,#2F6FD0))}' +
-            '.unduhan-lihat .thumb .ubin svg{width:44px;height:44px;opacity:.9}.unduhan-lihat .thumb .ubin span{font-weight:bold;font-size:20px;letter-spacing:.08em;color:#fff}';
-        // warna mengikuti tema aplikasi: diturunkan dari sidebar (cadangan: meta theme-color), terang atau gelap sesuai latar halaman
-        var rgb = function(s) { var m = /rgba?\(([^)]+)\)/.exec(s || ''), p = m && m[1].split(/[ ,\/]+/).map(parseFloat); return p ? { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } : null; };
-        var hex = function(s) { var m = /^#?([0-9a-f]{6})$/i.exec(String(s).trim()); return m ? { r: parseInt(m[1].substr(0, 2), 16), g: parseInt(m[1].substr(2, 2), 16), b: parseInt(m[1].substr(4, 2), 16), a: 1 } : null; };
-        var lum = function(c) { return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255; };
-        var campur = function(c, k, t) { return { r: c.r + (k.r - c.r) * t, g: c.g + (k.g - c.g) * t, b: c.b + (k.b - c.b) * t, a: 1 }; };
-        var css = function(c, a) { return 'rgba(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ',' + (a == null ? 1 : a) + ')'; };
-        var putih = { r: 255, g: 255, b: 255 }, hitam = { r: 0, g: 0, b: 0 };
-        var latarDari = function(e) {
-            for (; e && e.nodeType === 1; e = e.parentNode) { var c = rgb(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) { return c; } }
-            return putih;
-        };
-        var warnaTema = function() {
-            var gelap = lum(latarDari(isi)) < 0.5, dasar = null, sb = document.getElementById('menu'), meta = document.querySelector('meta[name="theme-color"]');
-            var hdr = sb && sb.querySelector('.sidebar-header');
-            [hdr, sb].forEach(function(e) { var c = e && rgb(getComputedStyle(e).backgroundColor); if (!dasar && c && c.a > 0.5) { dasar = c; } });
-            dasar = dasar || (meta && hex(meta.content)) || hex('#164391');
-            var p = dasar, i;
-            for (i = 0; gelap && lum(p) < 0.35 && i < 8; i++) { p = campur(p, putih, 0.15); }
-            for (i = 0; !gelap && lum(p) > 0.5 && i < 8; i++) { p = campur(p, hitam, 0.15); }
-            var tua = campur(p, hitam, 0.3);
-            return {
-                '--u-primer': css(p), '--u-primer-tua': css(tua), '--u-primer-muda': css(campur(p, putih, 0.15)),
-                '--u-di-primer': lum(p) > 0.6 ? '#0b1220' : '#fff',
-                '--u-tipis': css(p, gelap ? 0.2 : 0.12), '--u-garis': css(p, 0.35),
-                '--u-lencana': css(p, gelap ? 0.28 : 0.16), '--u-teks-lencana': css(gelap ? campur(p, putih, 0.55) : campur(p, hitam, 0.25))
-            };
-        };
+            '.unduhan-lihat .thumb .ubin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--pButtonColor,#fff);background:linear-gradient(135deg,var(--pDarkColor,#064789),var(--pColor,#427aa1))}' +
+            '.unduhan-lihat .thumb .ubin svg{width:44px;height:44px;opacity:.9}.unduhan-lihat .thumb .ubin span{font-weight:bold;font-size:20px;letter-spacing:.08em;color:var(--pButtonColor,#fff)}';
         var gambar = function() {
             var t = dataset.unduhan && dataset.unduhan.data || [];
             var w = el('div', 'unduhan-lihat'); w.id = 'unduhan-lihat';
-            var tema = warnaTema(); Object.keys(tema).forEach(function(k) { w.style.setProperty(k, tema[k]); });
             var s = el('style', null, gaya); w.appendChild(s);
             w.appendChild(el('h2', null, 'Unduhan'));
             w.appendChild(el('p', 'sub', 'Klik Unduh untuk menyimpan berkas ke perangkat Anda.'));

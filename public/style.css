@@ -1,0 +1,19 @@
+/* style.css: tema warna aplikasi. Dimuat terakhir di index.html, jadi nilai di sini menimpa tema bawaan kit.
+   Ubah warna cukup di :root; laman Unduhan (api.js) dan komponen kit yang memakai variabel ini ikut berubah. */
+:root {
+
+  --pColor: #427aa1;
+  --pLightColor: #ebf2fa;
+  --pDarkColor: #064789;
+
+  --pTextColor: #000000;
+  --pButtonColor: #fff;
+  --pPage: #f2f2f2;
+  --gInput: #fff;
+
+  /* turunan: otomatis ikut tema */
+  --pCard:   var(--gInput);
+  --pBorder: color-mix(in srgb, var(--pColor) 18%, #fff);
+  --pMuted:  color-mix(in srgb, var(--pTextColor) 60%, #fff);
+  --pShadow: color-mix(in srgb, var(--pDarkColor) 25%, transparent);
+}
