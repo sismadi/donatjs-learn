@@ -31,6 +31,13 @@ var appAkses = {
   }}
 };
 var appAksen = {
+   ilustrasi: {
+    benda: "aksen",
+    latar: ["#0b1f5c", "#2f6bdb"],
+    lapisan: 1,
+    bulat: true,
+    kilau: true
+  },
   objek: {
     barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],
                warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
