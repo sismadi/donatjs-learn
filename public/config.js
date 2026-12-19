@@ -46,10 +46,10 @@ donatLatar: [
     posisi: { kanan: -100, atas: -100 },
     irisan: [[50, "emas"], [30, "langit"], [20, "hijau"]],
     opasitas: 0.12 },
-  { ukuran: 120, tebal: 18,
-    posisi: { kiri: "5%", bawah: "10%" },
-    irisan: [[60, "#e11d48"], [25, "indigo"]],
-    opasitas: 0.14 }
+{ ukuran: 120, tebal: 18,
+  posisi: { kanan: "6%", bawah: "8%" },
+  irisan: [[60, "#e11d48"], [25, "indigo"]],
+  opasitas: 0.25 }
 ],
      
      barLatar: false,
