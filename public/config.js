@@ -13,13 +13,13 @@ var appInfo = {
 
 var appAkses = {
   "tb": "pengguna", "email": "email", "peran": "peran", "bawaan": "mahasiswa", "admin": "admin",
-  "bebas": ["beranda/beranda", "lms/katalog", "lms/kursus", "lms/verifikasi"],
+  "bebas": ["beranda/beranda", "lms/katalog", "lms/kursus", "lms/verifikasi", "m_unduhan/m_unduhan"],
   "aturan": {
     "admin": {"menu": "*"},
-    "dosen": {"menu": ["beranda", "dashboard", "profil", "katalog", "verifikasi", "m_kursus-m_kursus", "m_materi-m_materi", "m_soal-m_soal", "m_peserta-m_peserta", "kinerja", "pesan"],
+    "dosen": {"menu": ["beranda", "dashboard", "profil", "katalog", "verifikasi", "m_kursus-m_kursus", "m_materi-m_materi", "m_soal-m_soal", "m_peserta-m_peserta", "kinerja", "pesan", "m_unduhan-m_unduhan"],
       "milik": {"kursus": "pengguna_id", "materi": "kursus_id.pengguna_id", "soal": "kursus_id.pengguna_id"},
       "lihat": {"peserta": "kursus_id.pengguna_id", "sertifikat": "kursus_id.pengguna_id"}},
-    "mahasiswa": {"menu": ["beranda", "dashboard", "profil", "katalog", "verifikasi", "belajar", "sertifikat", "pesan"],
+    "mahasiswa": {"menu": ["beranda", "dashboard", "profil", "katalog", "verifikasi", "belajar", "sertifikat", "pesan", "m_unduhan-m_unduhan"],
       "lihat": {"peserta": "pengguna_id", "sertifikat": "pengguna_id"}}
   },
   "delegasi": {"tb": "delegasi", "akun": "pengguna_id", "izin": "izin", "sampai": "sampai", "untuk": "dosen", "peta": {
@@ -61,6 +61,7 @@ var appModul = {
   "m_kursus": {"tb": "kursus", "judul": "Kursus", "sub": "Data kursus", "cols": ["kode", "nama", "pengguna_id", "periode", "#n_materi", "#n_soal", "status"]},
   "m_materi": {"tb": "materi", "judul": "Materi", "sub": "Isi belajar per kursus", "cols": ["kursus_id", "urut", "nama"]},
   "m_soal": {"tb": "soal", "judul": "Soal", "sub": "Bank soal pilihan ganda", "cols": ["kursus_id", "nama", "kunci"]},
+  "m_unduhan": {"tb": "unduhan", "judul": "Unduhan", "sub": "Template, latar meeting, dan panduan pengguna", "cols": ["nama", "jenis", "berkas", "keterangan"]},
   "m_sertifikat": {"tb": "sertifikat", "judul": "Sertifikat", "sub": "Sertifikat terbit; ubah status untuk mencabut", "cols": ["nomor", "nama", "kursus_id", "tgl", "status"]}
 };
 
@@ -105,7 +106,7 @@ var appBeranda = {
 var menuData = {
   "rute": {"beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "katalog": "lms/katalog/1", "belajar": "lms/belajar/saya", "sertifikat": "lms/sertifikat/1", "verifikasi": "lms/verifikasi/1", "akun": "lms/akun/1",
     "m_pengguna-m_pengguna": "m_pengguna/m_pengguna/1", "m_peserta-m_peserta": "m_peserta/m_peserta/1", "m_delegasi-m_delegasi": "m_delegasi/m_delegasi/1", "m_kursus-m_kursus": "m_kursus/m_kursus/1", "m_materi-m_materi": "m_materi/m_materi/1", "m_soal-m_soal": "m_soal/m_soal/1", "m_sertifikat-m_sertifikat": "m_sertifikat/m_sertifikat/1",
-    "kinerja": "kinerja/semester/1", "pesan": "pesan/kotak/masuk", "lap-bulanan": "lap/bulanan/semua", "lap-rekap": "lap/rekap/semua"},
+    "m_unduhan-m_unduhan": "m_unduhan/m_unduhan/1", "kinerja": "kinerja/semester/1", "pesan": "pesan/kotak/masuk", "lap-bulanan": "lap/bulanan/semua", "lap-rekap": "lap/rekap/semua"},
   "nav": [
     {"id":1,"parent_id":0,"slot":1,"nama":"Beranda","singkat":"Beranda","deskripsi":"","ikon":"house","url":"beranda"},
     {"id":2,"parent_id":0,"slot":2,"nama":"Dashboard","singkat":"Dashboard","deskripsi":"Ringkasan","ikon":"menu","url":"dashboard"},
@@ -127,6 +128,8 @@ var menuData = {
     {"id":54,"parent_id":5,"nama":"Sandi Akun","singkat":"Sandi","deskripsi":"","ikon":"","url":"akun"},
     {"id":55,"parent_id":5,"nama":"Laporan per Bulan","singkat":"Bulan","deskripsi":"","ikon":"","url":"lap-bulanan"},
     {"id":56,"parent_id":5,"nama":"Laporan per Kursus","singkat":"Rekap","deskripsi":"","ikon":"","url":"lap-rekap"},
+    {"id":8,"parent_id":0,"slot":4,"nama":"Unduhan","singkat":"Unduhan","deskripsi":"Template, latar meeting, panduan","ikon":"struk","url":""},
+    {"id":81,"parent_id":8,"nama":"Berkas Unduhan","singkat":"Unduhan","deskripsi":"","ikon":"","url":"m_unduhan-m_unduhan"},
     {"id":7,"parent_id":0,"slot":4,"nama":"Pesan","singkat":"Pesan","deskripsi":"Pesan internal","ikon":"envelope","url":"pesan"},
     {"id":6,"parent_id":0,"slot":5,"nama":"Profil","singkat":"Profil","deskripsi":"Akun","ikon":"person","url":"profil"}
   ]

@@ -78,6 +78,7 @@ const MILIK = 'kursus_id IN (SELECT id FROM kursus WHERE pengguna_id = ?)';
 const IKUT = 'kursus_id IN (SELECT kursus_id FROM peserta WHERE pengguna_id = ?)';
 // [syarat SQL, parameter] baris yang boleh dibaca; null = tidak boleh sama sekali
 function lingkup(u, tb) {
+  if (tb === 'unduhan') return ['1', []];                                    // berkas unduhan terbuka untuk semua; menulis tetap admin (lihat tulis)
   if (!u) return tb === 'kursus' ? ["status = 'Terbit'", []] : null;
   if (u.peran === 'admin' || u.delegasi(tb)) return ['1', []];
   if (tb === 'pengguna') return ['1', []];                                    // kolomnya disaring di bawah
