@@ -56,8 +56,9 @@ donatLatar: [
     cincinKartu: false,
     cincinHero: false,
     chipKartu: false,
-    barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],
-               warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
+    // barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
+
+     barHero:false,
     barKartu: { jumlah: 5, lebar: 50, warna: "#e11d48" },
     gen: { props: ["b-lap", "b-mon", "b-cht"], ukuran: 40 }
   }
