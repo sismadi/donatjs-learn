@@ -6,22 +6,19 @@
  * Pasang (setelah semua script kit, di akhir <body>):
  *   <script type="module" src="aksen.js"></script>
  * Atur / matikan:
- *   import { aksen } from "./aksen.js";  aksen.init({ bar: false });  aksen.destroy();
+ *   import { aksen } from "./aksen.js";  aksen.init({ tombol: false });  aksen.destroy();
  * Cepat dimatikan tanpa mengubah kode: tambahkan ?polos pada alamat halaman.
  */
 
 const PALET_BAWAAN = { navy: "#0b1f5c", biru: "#2f6bdb", emas: "#f2b544", langit: "#29a0e8", hijau: "#3aa06e", indigo: "#4f52c4" };
 const PALET = { ...PALET_BAWAAN };
 const URUTAN_BAWAAN = ["emas", "langit", "hijau", "indigo"];
-let SIKLUS = URUTAN_BAWAAN.map((k) => PALET[k]); // warna bergilir kartu, bar, dan objek gen
+let SIKLUS = URUTAN_BAWAAN.map((k) => PALET[k]); // warna bergilir kartu dan objek prop gen.js
 
 const DEFAULTS = {
   kartu: true,      // garis atas berwarna pada kartu angka (.kpi-val), memakai .card.aksen milik kit
-  hero: true,       // objek bar di slider hero (barHero)
   tombol: true,     // tombol utama .lp-btn-solid berwarna emas
   menu: true,       // penanda emas pada menu aktif
-  bar: true,        // objek grafik bar di slider hero (barHero)
-  gen: true,        // ilustrasi prop gen.js (grafik dan pie) berwarna aksen di sidebar
 
   // ---- warna ----
   warna: {},        // ganti warna palet: { emas: "#e8a93b", langit: "#38bdf8", hijau, indigo, biru, navy }
@@ -34,16 +31,6 @@ const DEFAULTS = {
     benda: null,    // null = warna tema; "aksen" = pakai palet aksen; atau { 1: "#f2b544", 2: "#29a0e8", ... } per nomor tone 0..8
   },
 
-  // ---- objek dekorasi: warna, jumlah, posisi, ukuran ----
-  // posisi : { kiri, kanan, atas, bawah }  angka = px, teks = satuan CSS ("6%", "2rem"); negatif = keluar dari tepi
-  // warna  : nama palet ("emas"), kode warna ("#f2b544"), atau daftar warna (bergilir); null = urutan warna aksen
-  // nilai  : tinggi tiap batang 0..1 (jumlah batang = panjang daftar); jumlah: N = ulangi/potong daftar nilai jadi N batang
-  // opasitas 0..1; false = matikan objek itu (objek lain berupa donat, cincin, bar latar: sekarang lewat "latar" di bawah)
-  objek: {
-    barHero: { lebar: 190, tinggi: 150, nilai: [0.4, 0.7, 0.5, 1, 0.72], warna: null, posisi: { kanan: 16, bawah: 0 }, opasitas: 0.38 },    // bar di pojok hero
-    gen: { props: ["b-gra", "b-pie"], ukuran: 64 },                                                                                 // prop gen.js di sidebar (nama: lihat gen.data.js)
-  },
-
   // ---- latar dari gen.js: satu aturan = satu objek gen.js di satu tempat (body, hero, kartu, dst) ----
   // Konsepnya sama dengan hero.gen: "slug/varian/mode". Isi gen boleh dua jenis, dikenali otomatis dari gen.data.js:
   //   - nama prop ("b-pie", "b-gra", "b-cht", ...)  = satu benda 100x100, warnanya ikut palet aksen
@@ -53,6 +40,7 @@ const DEFAULTS = {
   // ukuran   : lebar px (prop: kotak persegi; scene: lebar kotak 3:2). Tanpa ukuran, scene memenuhi targetnya
   // posisi, opasitas : sama seperti objek lain (posisi diabaikan bila scene memenuhi target)
   // putar    : detik per putaran (animasi pelan), kosong = diam;  warna: "tema" = warna tema, bawaan = palet aksen
+  // depan    : true = di depan isi target (bawaan di belakangnya); perlu untuk hero yang slide-nya punya latar penuh
   // ponsel   : false = disembunyikan di layar <= 900px;  aktif: false = aturan dimatikan tanpa menghapusnya
   latar: [],
 };
@@ -63,22 +51,9 @@ const ID_CSS = "aksen-css";
 const ID_LATAR = "aksen-latar";
 let obs = null, opts = null, timer = 0;
 
-/** nama palet / kode warna -> warna */
-const wr = (x) => PALET[x] || x;
-/** warna objek: null = SIKLUS, string = satu warna, array = bergilir */
-const daftarWarna = (w) => (w == null ? SIKLUS : [].concat(w).map(wr));
 /** { kiri, kanan, atas, bawah } -> "left:..;top:.." (angka = px) */
 const posCss = (p = {}) => Object.entries({ kiri: "left", kanan: "right", atas: "top", bawah: "bottom" })
   .filter(([k]) => p[k] != null).map(([k, c]) => `${c}:${typeof p[k] === "number" ? p[k] + "px" : p[k]}`).join(";");
-/** objek aktif? (false = mati; dipengaruhi saklar utama bar/hero/gen) */
-const ada = (k) => opts.objek[k] && opts.objek[k] !== false;
-function cssGen() {
-  const g = opts.objek.gen, r = [];
-  if (g) r.push(`.aksen-gen{display:flex;gap:6px;justify-content:center;padding:10px 8px 0;pointer-events:none}
-.aksen-gen svg{width:${g.ukuran}px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}`);
-  return r.join("\n");
-}
-
 function cssIlustrasi() {
   const il = opts.ilustrasi, r = [];
   const l = il.lapisan;
@@ -111,23 +86,11 @@ html.aksen .nf-badge{background:var(--aksen-emas);color:var(--aksen-tinta)}
 html.aksen .lp-slide .lp-pill{background:var(--aksen-emas);color:var(--aksen-tinta)}
 html.aksen .lp-slide-text h1 em{color:var(--aksen-emas)}
 ${cssIlustrasi()}
-/* objek bar hero */
-.aksen-bar{position:absolute;z-index:3;pointer-events:none;line-height:0}
-.aksen-bar rect{transform-box:fill-box;transform-origin:50% 100%}
-@media (prefers-reduced-motion:no-preference){
-  .aksen-bar rect{animation:aksen-naik .9s cubic-bezier(.2,.8,.2,1) both}
-  .aksen-bar rect:nth-child(2):nth-child(2){animation-delay:.08s}
-  .aksen-bar rect:nth-child(3):nth-child(3){animation-delay:.16s}
-  .aksen-bar rect:nth-child(4):nth-child(4){animation-delay:.24s}
-  .aksen-bar rect:nth-child(5):nth-child(5){animation-delay:.32s}
-}
-@keyframes aksen-naik{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-${cssGen()}
-@media (max-width:900px){.aksen-gen{display:none}}
 /* latar dari gen.js (opts.latar) */
 #${ID_LATAR}{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .aksen-lt{position:absolute;z-index:-1;pointer-events:none;line-height:0}
 .aksen-lt svg{display:block;width:100%;height:100%}
+.aksen-lt-depan{z-index:3}
 .aksen-lt-isi{inset:0}
 .aksen-lt-isi svg{width:100%!important;height:100%!important;max-width:none!important}
 @media (max-width:900px){.aksen-lt-nph{display:none!important}}
@@ -136,22 +99,8 @@ ${cssGen()}
 html.aksen :focus-visible{outline-color:var(--aksen-emas)}
 html.aksen ::selection{background:var(--aksen-emas);color:var(--aksen-tinta)}
 html.aksen progress,html.aksen [role="progressbar"]{accent-color:var(--aksen-emas)}
-@media print{#${ID_LATAR},.aksen-lt,.aksen-bar,.aksen-gen{display:none}}
+@media print{#${ID_LATAR},.aksen-lt{display:none}}
 `;
-
-/** Grafik bar dari { lebar, tinggi, nilai[0..1], jumlah, warna } */
-function bars(o, kelas, gaya) {
-  const w = o.lebar, h = o.tinggi;
-  let nilai = o.nilai && o.nilai.length ? o.nilai : [0.5, 0.9, 0.65];
-  if (o.jumlah) nilai = Array.from({ length: o.jumlah }, (_, i) => nilai[i % nilai.length]);
-  const cols = daftarWarna(o.warna);
-  const n = nilai.length, gap = Math.round(w / n * 0.28), bw = (w - gap * (n - 1)) / n;
-  const r = nilai.map((t, i) => {
-    const bh = Math.max(6, t * h);
-    return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(8, bw / 3).toFixed(1)}" fill="${cols[i % cols.length]}"/>`;
-  }).join("");
-  return `<svg class="${kelas || ""}" style="${gaya || ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${r}</svg>`;
-}
 
 /** Prop gen.js (kotak 100x100) dengan warna tema diganti warna aksen */
 function propAksen(nama, geser = 0, tema = false) {
@@ -218,24 +167,6 @@ function ilustrasiHero() {
   });
 }
 
-/** Objek di hero (bar) dan sidebar (prop gen.js); dipasang sekali per elemen */
-function tandaiObjek() {
-  const O = opts.objek;
-  if (opts.bar && opts.hero && ada("barHero")) {
-    document.querySelectorAll(".lp-slider").forEach((el) => {
-      if (el.querySelector(".aksen-bar")) return;
-      el.insertAdjacentHTML("beforeend", `<div class="aksen-bar" data-aksen-hias style="${posCss(O.barHero.posisi)};opacity:${O.barHero.opasitas}">${bars(O.barHero)}</div>`);
-    });
-  }
-  if (opts.gen && ada("gen")) {
-    const menu = document.querySelector("#menu #leftmenu");
-    if (menu && !document.querySelector(".aksen-gen")) {
-      const h = O.gen.props.map(propAksen).join("");
-      if (h) menu.insertAdjacentHTML("afterend", `<div class="aksen-gen" data-aksen-hias>${h}</div>`);
-    }
-  }
-}
-
 /* ---- latar dari gen.js ---- */
 const salah = new Set();
 const px = (v) => (typeof v === "number" ? v + "px" : v);
@@ -264,7 +195,7 @@ function buatLatar(r, ref, urut, tanda) {
   if (x.kelas === "aksen-lt-kotak") g.push(`width:${px(r.ukuran || 64)}`, `aspect-ratio:${x.rasio}`, posCss(r.posisi));
   g.push(`opacity:${r.opasitas ?? 0.14}`);
   if (r.putar > 0) g.push(`animation:aksen-putar ${r.putar}s linear infinite`);
-  return `<span class="aksen-lt ${x.kelas}${r.ponsel === false ? " aksen-lt-nph" : ""}" ${tanda} data-aksen-hias aria-hidden="true" style="${g.filter(Boolean).join(";")}">${x.html}</span>`;
+  return `<span class="aksen-lt ${x.kelas}${r.depan ? " aksen-lt-depan" : ""}${r.ponsel === false ? " aksen-lt-nph" : ""}" ${tanda} data-aksen-hias aria-hidden="true" style="${g.filter(Boolean).join(";")}">${x.html}</span>`;
 }
 
 function tandaiLatar() {
@@ -297,7 +228,6 @@ function tandaiLatar() {
 function tandai() {
   ilustrasiHero();
   if (opts.kartu) tandaiKartu();
-  tandaiObjek();
   tandaiLatar();
 }
 
@@ -307,17 +237,11 @@ function init(user = {}) {
   const cfg = (typeof window !== "undefined" && window.appAksen) || {};
   opts = { ...DEFAULTS, ...cfg, ...user };
   ["warna", "ilustrasi"].forEach((k) => { opts[k] = { ...DEFAULTS[k], ...cfg[k], ...user[k] }; });
-  // objek: tiap kunci digabung per sifat; false mematikan; posisi diganti utuh
-  opts.objek = {};
-  Object.keys(DEFAULTS.objek).forEach((k) => {
-    const d = DEFAULTS.objek[k], c = cfg.objek?.[k], u = user.objek?.[k], v = u !== undefined ? u : c;
-    opts.objek[k] = v === false ? false : { ...d, ...c, ...u };
-  });
   Object.assign(PALET, PALET_BAWAAN, opts.warna);
   SIKLUS = (opts.urutan?.length ? opts.urutan : URUTAN_BAWAAN).map((k) => PALET[k] || k); // nama palet atau warna langsung
   const root = document.documentElement;
   root.classList.add("aksen");
-  ["tombol", "menu", "hero"].forEach((k) => root.classList.toggle("aksen-" + k, !!opts[k]));
+  ["tombol", "menu"].forEach((k) => root.classList.toggle("aksen-" + k, !!opts[k]));
   const s = document.createElement("style");
   s.id = ID_CSS;
   s.textContent = css();
@@ -333,7 +257,7 @@ function destroy() {
   obs?.disconnect(); obs = null; clearTimeout(timer);
   document.getElementById(ID_CSS)?.remove();
   document.getElementById(ID_LATAR)?.remove();
-  document.documentElement.classList.remove("aksen", "aksen-tombol", "aksen-menu", "aksen-hero");
+  document.documentElement.classList.remove("aksen", "aksen-tombol", "aksen-menu");
   document.querySelectorAll("[data-aksen-asli]").forEach((el) => { el.setAttribute("style", el.dataset.aksenAsli); delete el.dataset.aksenAsli; });
   document.querySelectorAll("[data-aksen-il]").forEach((el) => el.removeAttribute("data-aksen-il"));
   document.querySelectorAll("[data-aksen-hias]").forEach((el) => el.remove());

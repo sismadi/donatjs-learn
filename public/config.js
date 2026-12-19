@@ -32,19 +32,17 @@ var appAkses = {
 };
 var appAksen = {
   ilustrasi: { benda: "aksen", latar: ["#0b1f5c", "#2f6bdb"], lapisan: 1, bulat: true, kilau: true },
-  objek: {
-    // objek lama dimatikan; digantikan aturan "latar" di bawah (objek gen.js)
-    donatLatar: false, barLatar: false, cincinHero: false, chipKartu: false, cincinKartu: false, barKartu: false,
-    barHero: { lebar: 300, tinggi: 200, jumlah: 8, nilai: [.3, .9, .5, .7],
-               warna: ["#fff", "emas"], posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5 },
-    gen: { props: ["b-lap", "b-mon", "b-cht"], ukuran: 40 }
-  },
-  // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); daftar = bergilir per elemen
+  // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
+  // manual lengkap: README-latar.md
   latar: [
-    { pada: "body",        gen: "b-pie", ukuran: 380, posisi: { kanan: -120, atas: -120 }, opasitas: 0.14, putar: 160 },
-    { pada: "body",        gen: "b-pie", ukuran: 120, posisi: { kanan: "6%", bawah: "8%" }, opasitas: 0.14 },
-    { pada: ".lp-slider",  gen: "b-pie", ukuran: 230, posisi: { kanan: -70, atas: -70 }, opasitas: 0.4 },
-    { pada: ".card.aksen", gen: ["b-gra", "b-cht", "b-lap"], ukuran: 40, posisi: { kanan: 14, bawah: 8 }, opasitas: 0.55 }
+    // body: donut chart besar berputar pelan di kanan atas, dan satu kecil di kanan bawah
+    { pada: "body", gen: "b-don", ukuran: 380, posisi: { kanan: -120, atas: -120 }, opasitas: 0.14, putar: 160 },
+    { pada: "body", gen: "b-don", ukuran: 120, posisi: { kanan: "6%", bawah: "8%" }, opasitas: 0.14 },
+    // hero: cincin donut chart di sudut kanan atas dan grafik bar di kanan bawah (depan: tampil di atas slide)
+    { pada: ".lp-slider", gen: "b-don", ukuran: 230, posisi: { kanan: -70, atas: -70 }, opasitas: 0.4, depan: true },
+    { pada: ".lp-slider", gen: "b-gra", ukuran: 200, posisi: { kanan: 60, bawah: 0 }, opasitas: 0.5, depan: true },
+    // kartu angka: bentuk bergilir per kartu
+    { pada: ".card.aksen", gen: ["b-gra", "b-don", "b-pie"], ukuran: 40, posisi: { kanan: 14, bawah: 8 }, opasitas: 0.55 }
   ]
 };
 var profilPublik = {
