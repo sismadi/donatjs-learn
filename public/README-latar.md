@@ -44,7 +44,7 @@ Jenisnya dikenali otomatis dari `gen.data.js`.
 | `b-mon`, `b-lap` | monitor, laptop |
 | `b-cht` | gelembung chat (bukan chart) |
 
-Daftar lengkap (sekitar 130 prop) ada di `gen.html`, atau di konsol browser: `Object.keys(genData.props)`.
+Daftar lengkap (sekitar 130 prop) ada di `https://kit.donat.id/svg/gen.html`, atau di konsol browser: `Object.keys(genData.props)`.
 
 **Scene**: ilustrasi gen.js `"slug/varian/mode"`, sama seperti `hero.gen`. Varian 0 adalah bawaan, varian 1 sampai 17 mengacak benda, cermin, dan warna latar. Tanpa `ukuran`, scene memenuhi kotak targetnya dan dipotong (cover). Warna scene mengikuti tema, bukan palet aksen.
 
@@ -126,7 +126,7 @@ Kunci lama yang masih tertulis di `config.js` diabaikan tanpa pesan error.
 ## Bila objek tidak tampil
 
 1. **Nama salah**: konsol browser menampilkan peringatan `aksen.js: latar "..." tidak ada di gen.data.js`. Cek dengan `Object.keys(genData.props)` atau `gen.slugs()`.
-2. **`b-don` tidak ada**: prop ini ditambahkan di `gen.data.js` terbaru. Unggah file itu ke `web.donat.id` dan naikkan `?v=` pada pemanggilnya di `index.html`.
+2. **`b-don` tidak ada**: prop ini ditambahkan di `gen.data.js` terbaru. Unggah file itu ke `kit.donat.id/svg/` (sumbernya `kit/svg/gen.data.js`) dan naikkan `?v=` pada pemanggilnya di `index.html`.
 3. **Tertutup elemen**: untuk hero dan target yang punya latar solid, tambahkan `depan: true`. Untuk body, coba `opasitas: 1` dulu untuk memastikan objeknya ada.
 4. **`config.js` lama masih termuat**: lakukan hard refresh (Ctrl+Shift+R) atau naikkan `?v=`.
 5. **gen.js atau gen.data.js belum selesai dimuat** saat `aksen.js` berjalan: pasang `aksen.js` setelah kedua script itu.
