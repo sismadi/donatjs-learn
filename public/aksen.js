@@ -64,10 +64,11 @@ function cssIlustrasi() {
 }
 
 const css = () => `
-html.aksen{
+/* body ikut dideklarasikan: data-palet ada di body, jadi var(--pColor) harus dihitung di sana agar warna aksen mengikuti tema */
+html.aksen,html.aksen body{
   --aksen-navy:${PALET.navy};--aksen-biru:${PALET.biru};--aksen-emas:${PALET.emas};
   --aksen-langit:${PALET.langit};--aksen-hijau:${PALET.hijau};--aksen-indigo:${PALET.indigo};
-  --aksen-tinta:#1a2a5c;
+  --aksen-tinta:var(--pDarkColor,#1a2a5c);
 }
 /* kartu angka: kit sudah punya .card.aksen (garis atas var(--aksen)) */
 html.aksen .card.aksen{position:relative;overflow:hidden}
@@ -94,6 +95,7 @@ ${cssIlustrasi()}
 .aksen-lt-isi{inset:0}
 .aksen-lt-isi svg{width:100%!important;height:100%!important;max-width:none!important}
 @media (max-width:900px){.aksen-lt-nph{display:none!important}}
+@keyframes aksen-putar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.aksen-lt{animation:none!important}}
 /* fokus, teks terpilih, progress */
 html.aksen :focus-visible{outline-color:var(--aksen-emas)}
@@ -267,7 +269,7 @@ function destroy() {
   });
 }
 
-export const aksen = { init, destroy, palet: PALET };
+export const aksen = { init, destroy };
 export default aksen;
 
 if (typeof document !== "undefined") {
