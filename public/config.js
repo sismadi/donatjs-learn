@@ -33,8 +33,14 @@ var appAkses = {
 var appAksen = {
   // lapisan: false = tanpa lapisan gelap transparan di atas hero; bulat: false = tanpa bulatan transparan besar yang menerangkan latar.
   // warna dasar hero (latar ilustrasi) mengikuti tema (appBeranda.tema.palet), sama dengan sidebar dan .lp-cta: --pColor ke --pDarkColor.
-  // biru/navy pada palet aksen juga diarahkan ke variabel tema agar benda ilustrasi senada; emas, langit, hijau, indigo tetap aksen.
-  warna: { biru: "var(--pColor)", navy: "var(--pDarkColor)" },
+  // seluruh warna aksen diturunkan dari palet tema (tint/shade --pColor dan --pDarkColor): tombol, pill, kartu angka, dan benda ilustrasi ikut berganti saat tema diganti. Hapus emas/langit/hijau/indigo di sini untuk kembali ke aksen emas-hijau bawaan.
+  warna: {
+    biru: "var(--pColor)", navy: "var(--pDarkColor)",
+    emas: "color-mix(in srgb, var(--pColor) 45%, white)",
+    langit: "color-mix(in srgb, var(--pColor) 70%, white)",
+    hijau: "color-mix(in srgb, var(--pColor) 65%, var(--pDarkColor))",
+    indigo: "color-mix(in srgb, var(--pDarkColor) 75%, var(--pColor))"
+  },
   ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: false, bulat: false, kilau: true },
   // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
   // manual lengkap: README-latar.md
@@ -103,7 +109,7 @@ var appBeranda = {
   "istilah": "Pendaftaran", "tunggu": "Belajar", "tungguTeks": "sedang belajar",
   /* Kunci landing (dibaca landing.js lewat beranda.js): tema, hero, gerak, ikon*, logo, detik, nav, footer, slides, bagian.
      Tanpa "bagian", beranda memakai susunan bawaan: angka (kpi), kelompok menu, alur, ajakan. Isi per peran: appBeranda.peran. */
-  "tema": {"palet": "laut", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
+  "tema": {"palet": "emas", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
   "hero": {"layout": "foto", "gen": "perpustakaan/0/scene", "gelap": 0.6, "tinggi": 460, "tinggiPonsel": 560},
   "gerak": {"hero": "geser", "kartu": "angkat"},
   "ikonOpasitas": 0.12, "logo": "donat", "detik": 7,
