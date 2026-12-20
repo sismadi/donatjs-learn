@@ -161,7 +161,7 @@ function ilustrasiHero() {
     els.forEach((el) => {
       if (el.tagName !== "circle") return;
       const r = +el.getAttribute("r"), op = parseFloat((el.getAttribute("style") || "").match(/fill-opacity:\s*([\d.]+)/)?.[1]);
-      if (il.bulat === false && r > 100 && op < 0.4) { el.dataset.aksenAsli = el.getAttribute("style") ?? ""; el.style.display = "none"; }
+      if (il.bulat === false && r > 80 && op < 0.4) { el.dataset.aksenAsli = el.getAttribute("style") ?? ""; el.style.display = "none"; }
       if (il.kilau === false && r < 6 && op <= 0.3) { el.dataset.aksenAsli = el.dataset.aksenAsli ?? (el.getAttribute("style") ?? ""); el.style.display = "none"; }
     });
   });

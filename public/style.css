@@ -20,3 +20,9 @@
   --pMuted:  color-mix(in srgb, var(--pTextColor) 60%, #fff);
   --pShadow: color-mix(in srgb, var(--pDarkColor) 25%, transparent);
 }
+
+/* Hero (ilustrasi gen.js): gradien latar selalu mengikuti tema, sama dengan sidebar dan .lp-cta (--pColor ke --pDarkColor).
+   Varian gen.js 2 sampai 5 mencampur --pColor dengan putih (pucat); !important menimpa stop-color inline sejak svg muncul,
+   tanpa menunggu aksen.js. Berlaku untuk gradien latar scene (satu linearGradient per svg). */
+.lp-hero-gen svg.gen-svg linearGradient stop:first-child { stop-color: var(--pColor) !important; }
+.lp-hero-gen svg.gen-svg linearGradient stop:last-child { stop-color: var(--pDarkColor) !important; }
