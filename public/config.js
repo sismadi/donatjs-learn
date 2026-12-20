@@ -113,7 +113,7 @@ var appBeranda = {
   "istilah": "Pendaftaran", "tunggu": "Belajar", "tungguTeks": "sedang belajar",
   /* Kunci landing (dibaca landing.js lewat beranda.js): tema, hero, gerak, ikon*, logo, detik, nav, footer, slides, bagian.
      Tanpa "bagian", beranda memakai susunan bawaan: angka (kpi), kelompok menu, alur, ajakan. Isi per peran: appBeranda.peran. */
-  "tema": {"palet": "batu", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
+  "tema": {"palet": "laut", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
   "hero": {"layout": "foto", "gen": "perpustakaan/0/scene", "gelap": 0.6, "tinggi": 460, "tinggiPonsel": 560},
   "gerak": {"hero": "geser", "kartu": "angkat"},
   "ikonOpasitas": 0.12, "logo": "donat", "detik": 7,
