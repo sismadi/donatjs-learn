@@ -30,17 +30,21 @@ var appAkses = {
     "Sertifikat": {"menu": ["m_sertifikat-m_sertifikat"], "tabel": ["sertifikat"]}
   }}
 };
+// Warna aksen per palet. laut = aksen asli aksen.js (navy, biru, emas, langit, hijau, indigo), maka kosong.
+// Palet lain: biru dan navy ikut tema (--pColor, --pDarkColor) agar benda ilustrasi hero senada; emas (tombol, pill, penanda), langit, hijau, indigo dipilih selaras dengan palet.
+var appAksenPalet = {
+  laut: {},
+  hutan:  { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f2c14e", langit: "#4fb3bf", hijau: "#9bd36a", indigo: "#5b6fc9" },
+  senja:  { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#fcd34d", langit: "#38a3c4", hijau: "#5aa469", indigo: "#7c5cbf" },
+  anggur: { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f4c95d", langit: "#5bb5d9", hijau: "#58b28a", indigo: "#6366d1" },
+  batu:   { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f2b544", langit: "#4fa3d1", hijau: "#4fa57a", indigo: "#6b73c9" },
+  mawar:  { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f6c453", langit: "#4fb0c6", hijau: "#58b08a", indigo: "#7c6bd6" },
+  emas:   { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f7d58b", langit: "#5fb3c9", hijau: "#6a9e5b", indigo: "#6b5b95" }
+};
 var appAksen = {
   // lapisan: false = tanpa lapisan gelap transparan di atas hero; bulat: false = tanpa bulatan transparan besar yang menerangkan latar.
   // warna dasar hero (latar ilustrasi) mengikuti tema (appBeranda.tema.palet), sama dengan sidebar dan .lp-cta: --pColor ke --pDarkColor.
-  // seluruh warna aksen diturunkan dari palet tema (tint/shade --pColor dan --pDarkColor): tombol, pill, kartu angka, dan benda ilustrasi ikut berganti saat tema diganti. Hapus emas/langit/hijau/indigo di sini untuk kembali ke aksen emas-hijau bawaan.
-  warna: {
-    biru: "var(--pColor)", navy: "var(--pDarkColor)",
-    emas: "color-mix(in srgb, var(--pColor) 45%, white)",
-    langit: "color-mix(in srgb, var(--pColor) 70%, white)",
-    hijau: "color-mix(in srgb, var(--pColor) 65%, var(--pDarkColor))",
-    indigo: "color-mix(in srgb, var(--pDarkColor) 75%, var(--pColor))"
-  },
+  // warna aksen mengikuti palet aktif (appBeranda.tema.palet): isinya dipilih dari appAksenPalet di bawah dan dipasang setelah appBeranda didefinisikan.
   ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: false, bulat: false, kilau: true },
   // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
   // manual lengkap: README-latar.md
@@ -135,6 +139,9 @@ var appBeranda = {
       "kpi": [{"nama": "Pengguna", "icon": "person", "tb": "pengguna"}, {"nama": "Kursus", "icon": "buku", "tb": "kursus"}, {"nama": "Peserta", "icon": "process", "tb": "peserta"}, {"nama": "Sertifikat", "icon": "struk", "tb": "sertifikat"}]}
   }
 };
+
+// pilih warna aksen sesuai palet aktif; palet tidak dikenal = aksen asli
+appAksen.warna = appAksenPalet[appBeranda.tema.palet] || {};
 
 var menuData = {
   "rute": {"beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "katalog": "lms/katalog/1", "belajar": "lms/belajar/saya", "sertifikat": "lms/sertifikat/1", "verifikasi": "lms/verifikasi/1", "akun": "lms/akun/1",
