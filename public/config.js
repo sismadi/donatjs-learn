@@ -31,10 +31,11 @@ var appAkses = {
   }}
 };
 var appAksen = {
+  // lapisan: false = tanpa lapisan gelap transparan di atas hero; bulat: false = tanpa bulatan transparan besar yang menerangkan latar.
   // warna dasar hero (latar ilustrasi) mengikuti tema (appBeranda.tema.palet), sama dengan sidebar dan .lp-cta: --pColor ke --pDarkColor.
   // biru/navy pada palet aksen juga diarahkan ke variabel tema agar benda ilustrasi senada; emas, langit, hijau, indigo tetap aksen.
   warna: { biru: "var(--pColor)", navy: "var(--pDarkColor)" },
-  ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: 1, bulat: true, kilau: true },
+  ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: false, bulat: false, kilau: true },
   // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
   // manual lengkap: README-latar.md
   latar: [
